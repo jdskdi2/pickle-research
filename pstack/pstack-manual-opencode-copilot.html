@@ -1,0 +1,2330 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pstack 매뉴얼 — OpenCode 2 · GitHub Copilot</title>
+<meta name="description" content="pstack v0.15.51 실측 매뉴얼. 구조와 철학, 22개 플레이북과 24개 원칙, OpenCode 2·GitHub Copilot 설치와 런타임 차이, 비용과 도입 전략.">
+<style>
+/* pstack manual — editorial technical documentation */
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --paper:#faf8f3; --ink:#1b1c1e; --ink2:#33363a; --muted:#5f6266;
+  --rule:#d8d3c7; --rule-soft:#e7e2d6; --accent:#9a3412;
+  --code:#f3efe6;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;border-top:3px solid var(--ink);background:var(--paper);color:var(--ink);
+  font-family:"Noto Sans CJK KR","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:16px;line-height:1.78;font-feature-settings:"tnum" 1;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(154,52,18,.28)}
+a:hover{border-bottom-color:var(--accent)}
+::selection{background:#f0d9c9;color:#1b1c1e}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:16px;top:16px;background:#fff;padding:8px 12px;z-index:10}
+
+/* masthead */
+.masthead{border-bottom:1px solid var(--ink)}
+.masthead-inner{max-width:1180px;margin:0 auto;padding:64px 40px 36px}
+.kicker{font-size:11px;letter-spacing:.16em;color:var(--accent);margin:0 0 18px;font-weight:600}
+h1.title{font-size:clamp(38px,5.2vw,56px);line-height:1.05;letter-spacing:-.03em;margin:0 0 14px;font-weight:700;text-wrap:balance}
+.subtitle{font-size:clamp(16px,2vw,20px);line-height:1.5;color:var(--ink2);margin:0 0 30px;max-width:640px;font-weight:400}
+.doc-meta{display:flex;flex-wrap:wrap;gap:20px 44px;margin:0 0 22px;padding:16px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.doc-meta div{display:flex;flex-direction:column;gap:2px}
+.doc-meta dt{font-size:10px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.doc-meta dd{margin:0;font-size:12.6px;font-family:var(--mono);color:var(--ink)}
+.lede{font-size:13.4px;line-height:1.7;color:var(--muted);max-width:690px;margin:0}
+
+/* layout */
+.layout{max-width:1240px;margin:0 auto;padding:0 40px 100px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:72px;align-items:start}
+.toc{position:sticky;top:0;max-height:100vh;overflow:auto;padding:48px 0 60px;font-size:12.2px;line-height:1.45}
+.toc-title{font-size:10px;letter-spacing:.16em;color:var(--muted);margin:0 0 12px;text-transform:uppercase}
+.part{font-size:10.5px;letter-spacing:.08em;color:var(--ink);font-weight:700;margin:20px 0 7px;padding-top:12px;border-top:1px solid var(--rule)}
+.toc-title + .part{margin-top:0;border-top:none;padding-top:0}
+.toc a{display:block;color:var(--muted);padding:3px 0 3px 11px;border-left:2px solid transparent;border-bottom:none;transition:color .15s}
+.toc a:hover{color:var(--ink)}
+.toc a.active{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+main{padding:44px 0 0;min-width:0}
+main > h2:first-child{border-top:none;padding-top:0;margin-top:0}
+
+/* headings */
+main h1{text-wrap:balance;font-size:clamp(26px,3vw,33px);line-height:1.25;letter-spacing:-.02em;margin:90px 0 6px;padding-top:34px;border-top:2px solid var(--ink);font-weight:700;max-width:720px;scroll-margin-top:24px}
+main h2{text-wrap:balance;font-size:clamp(21px,2.4vw,25px);line-height:1.35;letter-spacing:-.015em;margin:56px 0 14px;padding-top:16px;border-top:1px solid var(--ink);font-weight:700;max-width:720px;scroll-margin-top:24px}
+main h3{font-size:16.5px;margin:34px 0 8px;font-weight:700;letter-spacing:-.005em;max-width:720px;scroll-margin-top:24px}
+
+/* text */
+p,ul,ol,blockquote{max-width:720px}
+p{margin:0 0 15px;font-size:15.5px;line-height:1.8;color:var(--ink2)}
+ul,ol{margin:0 0 18px;padding-left:20px}
+li{margin:5px 0;font-size:15.5px;line-height:1.78;color:var(--ink2)}
+li>ul,li>ol{margin:4px 0}
+strong{font-weight:700;color:var(--ink)}
+code{font-family:var(--mono);font-size:.86em;background:#efeade;padding:.08em .34em;border-radius:2px;color:#2b2c2f}
+pre{position:relative;max-width:720px;margin:0 0 22px;padding:18px 20px;background:var(--code);border:1px solid var(--rule-soft);border-left:3px solid #b9b3a4;overflow-x:auto;font-size:12.6px;line-height:1.62;tab-size:2}
+pre code{background:none;padding:0;font-size:100%;color:#24262a}
+.copy{position:absolute;top:8px;right:8px;font:inherit;font-size:10.5px;letter-spacing:.06em;color:var(--muted);background:var(--paper);border:1px solid var(--rule);padding:3px 8px;cursor:pointer;opacity:.55;transition:opacity .15s}
+pre:hover .copy,.copy:focus{opacity:1}
+blockquote{margin:22px 0;padding:2px 0 2px 18px;border-left:2px solid var(--accent);color:#3d3f43}
+blockquote p{font-size:14.6px;margin:0 0 8px}
+blockquote p:last-child{margin:0}
+hr{display:none}
+
+/* tables */
+.table-wrap{max-width:100%;overflow-x:auto;margin:0 0 24px}
+table{width:100%;border-collapse:collapse;font-size:13.2px;line-height:1.55}
+th{text-align:left;font-size:11.4px;font-weight:600;color:var(--muted);letter-spacing:.03em;padding:0 14px 8px 0;border-bottom:1px solid var(--ink);vertical-align:bottom;white-space:nowrap}
+td{padding:9px 14px 9px 0;border-bottom:1px solid var(--rule-soft);vertical-align:top;color:var(--ink2)}
+td:first-child{color:var(--ink)}
+tbody tr:hover td{background:#f5f1e7}
+
+/* figures */
+figure{margin:38px 0 44px;max-width:100%}
+.fig-scroll{overflow-x:auto;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:22px 0;background:#fdfcf8}
+.fig-scroll svg{display:block;width:100%;height:auto;min-width:640px}
+figcaption{margin-top:12px;font-size:12px;line-height:1.65;color:var(--muted);max-width:760px}
+.fig-no{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--accent);margin-right:8px;font-weight:600}
+
+/* footer */
+.colophon{max-width:1180px;margin:0 auto;padding:28px 40px 60px;border-top:1px solid var(--rule);color:var(--muted);font-size:12px}
+.colophon p{margin:0 0 4px;font-size:12px;color:var(--muted)}
+
+@media (max-width:1000px){
+  .layout{grid-template-columns:1fr;gap:0;padding:0 22px 70px}
+  .toc{position:static;max-height:300px;padding:20px 0 6px;border-bottom:1px solid var(--rule);font-size:12px}
+  .toc a{display:inline-block;padding:2px 10px 2px 0;border-left:none}
+  .toc a.active{border-left:none;text-decoration:underline;text-underline-offset:3px}
+  .part{margin-top:14px}
+  .masthead-inner{padding:44px 22px 28px}
+  .doc-meta{gap:14px 28px}
+  main{padding-top:22px}
+  main h1{margin-top:62px}
+  .fig-scroll svg{min-width:600px}
+}
+@media (max-width:560px){
+  .fig-scroll svg{min-width:500px}
+  table{font-size:12.5px}
+  p,li{font-size:15px}
+}
+@media print{
+  .toc,.copy,.skip{display:none}
+  body{background:#fff;font-size:10.5pt}
+  .layout{display:block;max-width:none;padding:0 12mm}
+  main{max-width:none;padding:0}
+  main h1,main h2{break-after:avoid}
+  figure{max-width:100%;break-inside:avoid}
+  .fig-scroll{border:none;padding:0}
+  .fig-scroll svg{min-width:0}
+  h1.title{font-size:24pt}
+  .masthead-inner{padding:0 0 10mm}
+  a{color:#000;border:none}
+}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로</a>
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="kicker">기술 매뉴얼 · pstack v0.15.51</p>
+    <h1 class="title">pstack 매뉴얼</h1>
+    <p class="subtitle">Cursor의 스킬 묶음을 OpenCode 2와 GitHub Copilot에서 쓰는 방법 — 구조, 설치, 비용, 도입 전략</p>
+    <dl class="doc-meta">
+      <div><dt>작성 기준일</dt><dd>2026-12-09</dd></div>
+      <div><dt>검증 리비전</dt><dd>pstack v0.15.51 · ecaecf2</dd></div>
+      <div><dt>포팅 기준</dt><dd>michael-denyer/pstack-claude</dd></div>
+    </dl>
+    <p class="lede">1차 출처(공식 리포지토리·원저자 글·공식 문서)를 직접 확인한 내용만 사실로 적었습니다. 그 밖의 주장은 [영상], [2차], [추정]으로 표시했고, 확인하지 못한 것은 "확인 불가"로 남겼습니다.</p>
+  </div>
+</header>
+<div class="layout">
+<nav class="toc" aria-label="목차">
+<p class="toc-title">목차</p>
+<p class="part">0 · 요약</p>
+<a href="#s0">0. 30초 요약</a>
+<a href="#s0-1">0-1. 영상 주장과 리포지토리 실측의 차이</a>
+<p class="part">1부. pstack 개요와 철학</p>
+<a href="#s1-1">1.1 만든 사람: Lauren Tan (poteto)</a>
+<a href="#s1-2">1.2 철학: 왜 만들었나</a>
+<a href="#s1-3">1.3 gstack과의 차이</a>
+<a href="#s1-4">1.4 전체 아키텍처 (실측)</a>
+<a href="#s1-5">1.5 스킬은 잠겨 있다 — 라우터가 없으면 아무 일도 일어나지 않는 이유</a>
+<a href="#s1-6">1.6 라우터가 실제로 강제하는 것</a>
+<p class="part">2부. 상세 매뉴얼과 사용법</p>
+<a href="#s2-1">2.1 설치 (원본: Cursor / Claude Code)</a>
+<a href="#s2-2">2.2 초기 설정: /setup-pstack</a>
+<a href="#s2-3">2.3 /poteto-mode 작동 방식</a>
+<a href="#s2-4">2.4 실전 흐름: 0→1이 아니라 1→N</a>
+<a href="#s2-5">2.5 핵심 스킬 카탈로그 (실제 존재하는 36개 중 실전 빈도순)</a>
+<a href="#s2-6">2.6 원칙 24개 — 외우지 말고 &quot;조향 어휘&quot;로</a>
+<a href="#s2-7">2.7 자율 실행: 밤새 돌리기</a>
+<a href="#s2-8">2.8 한계와 쓰지 말아야 할 상황</a>
+<p class="part">3부. 사용자 환경(OpenCode + GitHub Copilot)에 적용하기</p>
+<a href="#s3-1">3.1 전제</a>
+<a href="#s3-2">3.2 포팅 지형 (2026-12-09 기준, 실측)</a>
+<a href="#s3-3">3.3 OpenCode 2에 설치하기</a>
+<a href="#s3-4">3.4 GitHub Copilot CLI / Copilot 앱에 설치하기</a>
+<a href="#s3-5">3.5 런타임별 차이 — 무엇이 되고 무엇이 안 되나</a>
+<a href="#s3-6">3.6 실질적 효과 분석</a>
+<a href="#s3-7">3.7 현실적 도입 전략 (권장 순서)</a>
+<a href="#s3-8">3.8 트러블슈팅 체크리스트</a>
+<p class="part">4. 참고자료</p>
+<a href="#s4-1">4-1. 1차 출처 — 공식 리포지토리·문서</a>
+<a href="#s4-2">4-2. 1차 출처 — 포팅 프로젝트 공식 문서</a>
+<a href="#s4-3">4-3. 필수 영상 (해설)</a>
+<a href="#s4-4">4-4. 2차 자료 (맥락 보강용, 사실 근거로는 사용하지 않음)</a>
+<a href="#s4-5">4-5. 확인하지 못한 것</a>
+</nav>
+<main id="main">
+<h2 id="s0">0. 30초 요약</h2>
+<ul>
+<li>pstack은 프로그램이 아니라 마크다운 묶음입니다. Cursor 공식 플러그인 리포지토리 <code>cursor/plugins</code> 안의 <code>pstack/</code> 폴더 하나이고, 실체는 <code>SKILL.md</code> 60개, 에이전트 정의 2개, 플레이북 22개입니다. 설치해도 모델이 바뀌거나 무언가가 자동으로 실행되지는 않습니다.</li>
+<li>핵심은 라우터 하나(<code>/poteto-mode</code>)입니다. 스킬 60개 중 59개가 <code>disable-model-invocation: true</code>로 잠겨 있어, 라우터가 작업 종류를 판별해 해당 플레이북의 단계를 그대로 할 일 목록에 복사하고, 각 단계가 필요로 할 때만 나머지 스킬을 호출합니다.</li>
+<li>설계 범위는 0→1이 아니라 1→N입니다. 새 앱을 만드는 플레이북은 없습니다. 이미 돌아가는 코드를 이해하고(<code>/how</code>, <code>/why</code>), 설계를 확정하고(<code>/architect</code>, <code>/arena</code>), 고치고(<code>bug fix</code>, <code>/tdd</code>), 실제 앱을 띄워 증거를 남겨 검증한 뒤(<code>/create-verification-skill</code>), 작은 커밋으로 PR을 여는 흐름입니다.</li>
+<li>원저자는 Lauren Tan(poteto)입니다. Meta(React 팀) → Netflix → Cursor를 거쳐, Cursor가 SpaceX에 인수된 뒤 SpaceX AI에서 일합니다. 2026-05-27 "우리 엔지니어링 팀이 지난주 내 스킬을 1만 번 썼다, 그래서 오픈소스로 낸다"는 글로 공개했습니다.</li>
+<li>OpenCode에는 두 갈래가 있습니다. <code>michael-denyer/pstack-claude</code>의 네이티브 OpenCode 2 플러그인(권장, 라우팅과 서브에이전트 등록까지 됨, OpenCode 1 미지원)과 스킬만 복사하는 방식(라우팅이 없어 <code>/poteto-mode</code>를 매번 직접 불러야 함)입니다.</li>
+<li>GitHub Copilot에서는 <code>pstack-claude</code>가 사실상 유일한 정식 경로입니다. <code>copilot plugin marketplace add</code> → <code>copilot plugin install</code>이며, CLI와 Copilot 앱이 <code>~/.copilot</code>을 공유합니다. 검증된 CLI 버전은 1.0.87~1.0.92이고 알려진 결함이 있습니다(3.4절).</li>
+<li>실질 효과는 검증 루프에서 나오고, 비용은 대체로 2~5배입니다. <code>arena</code>/<code>interrogate</code> 같은 다중 모델 검증은 벤더가 다른 모델이 있을 때만 성립하며(같은 벤더면 "다양성 미확립"으로 보고), 토큰 비용은 플랜 크레딧을 빠르게 소모합니다(3.6절).</li>
+</ul>
+<hr>
+<h2 id="s0-1">0-1. 영상 주장과 리포지토리 실측의 차이</h2>
+<p>필수 포함 영상은 실재하며 아래와 같이 확인했습니다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>항목</th>
+<th>확인 결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>제목</td>
+<td>「요즘 자꾸 뜨는 pstack 어설프게 말고 제대로 파헤쳐 보기」</td>
+</tr>
+<tr>
+<td>채널</td>
+<td>김플립 - LLM 코딩 (@codefundkimflip, 구독자 2.23만)</td>
+</tr>
+<tr>
+<td>게시일</td>
+<td>2026-10-22</td>
+</tr>
+<tr>
+<td>조회수</td>
+<td>212,113회 (2026-12-09 조회, 페이지 메타데이터 <code>videoViewCountRenderer</code>에서 직접 확인)</td>
+</tr>
+<tr>
+<td>본문</td>
+<td>자막/본문 전체를 offset 0~14,000자까지 읽고 반영</td>
+</tr>
+</tbody>
+</table></div>
+<p>조회수 10만 기준을 충족해 인용 대상으로 삼았습니다. 다만 영상은 해설 영상이고, 아래 항목은 리포지토리 원문과 수치가 어긋납니다. 본문은 원문 실측을 따르고 차이는 여기에 모읍니다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>영상의 주장</th>
+<th>리포지토리 실측(v0.15.51)</th>
+<th>판정</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>플레이북 23개</td>
+<td>22개 (<code>skills/poteto-mode/playbooks/*.md</code> 22개, README 표도 22개)</td>
+<td>영상 수치가 다름</td>
+</tr>
+<tr>
+<td>작업 스킬 32개</td>
+<td>원칙 24개를 뺀 나머지 36개(라우터 <code>poteto-mode</code>, <code>poteto-help</code> 포함)</td>
+<td>영상 수치가 다름</td>
+</tr>
+<tr>
+<td>원칙 24개</td>
+<td>24개</td>
+<td>일치</td>
+</tr>
+<tr>
+<td>서브에이전트 2개</td>
+<td><code>poteto-agent</code>, <code>comment-sicko</code> 2개</td>
+<td>일치</td>
+</tr>
+<tr>
+<td>전체 3만 단어 / 라우터+플레이북 1만 7천 단어</td>
+<td>스킬 마크다운 전체 49,314단어, 라우터(1,719) + 플레이북(8,142) = 9,861단어</td>
+<td>차이 큼(버전·계수 방식 차이로 보이나 확인 불가)</td>
+</tr>
+<tr>
+<td>기본값: 코드 작성은 Grok, 판단·글쓰기는 Opus 5.5</td>
+<td>공식 README는 코드 위임·글쓰기·판단 모두 Opus 5.5 xhigh, 패널은 fable 5.2 / opus 5.5 / gemini 4 neon. Grok 기본값을 쓰는 포팅(kyeshmz 미러 README)도 존재</td>
+<td>시점·배포본에 따라 다름</td>
+</tr>
+<tr>
+<td>클로드 코드 공식 설치 경로가 10월 16일 추가</td>
+<td>README에 Claude Code 설치 절차와 어댑터 문서가 있음. 추가된 날짜 자체는 확인 불가</td>
+<td>부분 확인</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>"23개"의 출처로 추정되는 흔적: <code>kyeshmz/opencode-pstack</code>의 README는 <code>orchestrate</code> 플레이북을 포함해 23개라고 적고 있으나, 같은 리포지토리의 playbooks 폴더에는 22개만 있습니다(README 오버레이가 낡음). 23개는 현재 어느 배포본에도 실물이 없습니다. <code>[추정]</code></p>
+</blockquote>
+<hr>
+<h1 id="part-1">1부. pstack 개요와 철학</h1>
+<h2 id="s1-1">1.1 만든 사람: Lauren Tan (poteto)</h2>
+<ul>
+<li>경력: Meta(React 팀, React Compiler 빌드·유지) → Netflix → Cursor. 현재는 Cursor가 SpaceX에 인수된 뒤 SpaceX AI 소속입니다. 본인 글 기준 "수백만 줄의 코드". 출처: <a href="https://github.com/cursor/plugins/blob/main/pstack/README.md">pstack README</a>(1차), <a href="https://www.linkedin.com/posts/laurenelizabethtan_cursor-pstack-the-skills-behind-10000-activity-7465439429042737152-ADbv">Lauren Tan LinkedIn, 2026-05-27</a>(1차), <a href="https://developerstv.com/video/oaby01jrh3n7s7p">Matt Pocock 인터뷰, 2026-09-30</a>(1차 인터뷰, 31.4만 회).</li>
+<li>탄생 배경: Cursor 입사 전 개인 프로젝트(<code>poteto/potato-noodle</code>)에서 이미 스킬 묶음을 만들고 있었고, Cursor에서 에이전트 윈도우 성능 작업을 하며 "내가 에이전트와 결과물 사이에서 대신 확인해 주는 역할을 하고 있다"는 문제의식이 생겼습니다. 그래서 에이전트가 스스로 결과를 보고 반복할 수 있게 하는 검증(verification) 스킬을 첫 번째로 만들었습니다. 인터뷰 원문: "the single most important skill that should be in your toolkit is verification".</li>
+<li>공개 경위: 2026-05-27 "우리 엔지니어링 팀이 지난주 내 커서 스킬을 1만 번 썼다. 그래서 오픈소스로 낸다"는 글. 같은 취지의 PR이 <code>cursor/plugins</code> #73("adds pstack, a new plugin by @poteto"). <code>[1차]</code></li>
+<li>규모 주장은 자기 보고입니다. "한 달에 2,000~2,500개 PR을 프로덕션에 냈다"는 수치는 본인 게시물과 인터뷰에서 나온 값이고, 인터뷰 진행자도 "2,500 PR"을 인용합니다. 3자 해설(<a href="https://bsbarkur.github.io/explainers/poteto-pstack/">bsbarkur 정리</a>)은 "그중 다수가 유지보수·코드베이스 정리였고, 독립 감사된 수치가 아니다"라고 명시합니다. <code>[2차]</code> 마케팅 문구로 쓰면 안 됩니다.</li>
+<li>소속 변화(사실 확인): Cursor는 2026-04 SpaceX와 파트너십 및 인수 옵션 계약 → 2026-06-16 합병 계약 → 2026-08-14 합병 완료(약 600억 달러). 출처: <a href="https://cursor.com/blog/joining-spacex">Cursor 공식 블로그</a>(1차), <a href="https://www.sec.gov/Archives/edgar/data/1181412/000162828026056945/spcx-20260814.htm">SpaceX 8-K/SEC</a>(1차), <a href="https://news.bloomberglaw.com/mergers-and-acquisitions/spacex-completes-its-60-billion-cursor-acquisition">Bloomberg Law</a>, <a href="https://www.theverge.com/ai-artificial-intelligence/980274/cursor-is-officially-part-of-spacex">The Verge</a>. 영상이 말한 "6월 계약, 8월 인수 완료"와 일치합니다.</li>
+</ul>
+<h2 id="s1-2">1.2 철학: 왜 만들었나</h2>
+<p>원저자의 문장이 설계 의도를 가장 직접적으로 보여줍니다.</p>
+<blockquote>
+<p>"AI가 slop 코드를 너무 많이 쓴다는 인식이 커지고 있다. 나도 동의한다. 스무 명의 slop 아티스트 팀처럼 배포하고 싶지 않다. 품질 없는 처리량은 내가 바라는 목표가 아니다. 빨리 가고 싶으면 먼저 깊이 가라." — <a href="https://github.com/cursor/plugins/blob/main/pstack/README.md">README</a></p>
+</blockquote>
+<p>이 문장은 설계 원칙 다섯 개로 구체화됩니다.</p>
+<ol>
+<li>적게, 더 좋게. "목표는 LOC 최대화가 아니라 정반대다. pstack은 더 적지만 더 높은 품질의 코드를 쓰게 돕는다."</li>
+<li>두려움 없는 병렬성(fearless parallelism). "에이전트 하나를 깊이 파고들어 검증 가능한 코드를 쓴다고 믿을 수 있을 때, 비로소 자신 있게 병렬화할 수 있다." 검증되지 않는 에이전트 100개는 쓰레기를 100배로 만든다는 것이 전제입니다. <code>[1차 인터뷰]</code></li>
+<li>계획을 믿지 않는다. "최고의 명세서는 코드다." 그래서 pstack에는 기획(planning) 스킬이 없습니다. 계획이 필요하면 설계가 끝난 뒤 <code>multi-phase plan</code> 플레이북으로 씁니다.</li>
+<li>모델은 골라 쓴다. "모든 프론티어 모델에는 강점과 약점이 있다. 어떤 모델이든 pstack과 함께 써라. 실제로 많은 스킬이 멀티 모델 워크플로우를 쓴다." <code>arena</code>, <code>interrogate</code>가 이것입니다.</li>
+<li>규칙은 문장이 아니라 구조로. <code>principle-encode-lessons-in-structure</code>의 규칙: "같은 지시를 두 번째 쓰고 있다면, 글로 더 쓰지 말고 린트·메타데이터 플래그·런타임 체크·스크립트로 만들어라."</li>
+</ol>
+<h2 id="s1-3">1.3 gstack과의 차이</h2>
+<p>영상이 정리한 대비는 원문 구조와 모순되지 않아 인용할 만합니다(영상 5~6분 구간). 아래 표의 "gstack" 열은 영상 요약, "pstack" 열은 리포지토리 실측입니다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>축</th>
+<th>gstack (Garry Tan / YC)</th>
+<th>pstack (Lauren Tan)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>흉내내는 대상</td>
+<td>가상의 회사 — CEO, 엔지니어링 매니저, 디자이너, QA 리드, 보안 책임자를 번갈아 씌움</td>
+<td>시니어 코딩 장인 한 명의 작업 습관</td>
+</tr>
+<tr>
+<td>작업 분할 기준</td>
+<td>"누가 보는가"(역할·페르소나)</td>
+<td>"무슨 일인가"(버그/기능/리팩터링/성능…) + 모든 레시피 끝의 "이거 진짜 된다는 증거 있어?"</td>
+</tr>
+<tr>
+<td>산출물 성격</td>
+<td>기획·아이디어 단계의 다각도 리뷰</td>
+<td>코드 품질: 재현→원인→수정→실증 루프</td>
+</tr>
+<tr>
+<td>이름</td>
+<td>"G + stack"</td>
+<td>"P(poteto) + stack" — 영상은 gstack에 대한 오마주로 읽음</td>
+</tr>
+<tr>
+<td>저자 포지션</td>
+<td>YC 대표(CEO)</td>
+<td>"나는 사장도 CEO도 아니다" (README 첫 문장) — 영상은 이를 gstack에 대한 견제로 해석 <code>[영상/추정]</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>영상의 실사용 평가도 함께 적어 둡니다. "gstack을 코딩에 돌려보면 역할 이름은 그럴듯한데 결국 같은 모델에 역할만 바꿔 씌우는 것이라 코딩 품질에서 잡아주는 힘이 크지 않았다" <code>[영상, 저자 주관]</code>. pstack 쪽 비판도 원저자와 영상 양쪽에서 나옵니다(2.8절).</p>
+<figure id="fig-1">
+<div class="fig-scroll">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 424" role="img" aria-label="gstack과 pstack의 구조 비교">
+  <style>
+    .dg text{font-family:"Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+    .dg .box{fill:#fff;stroke:#c9c4b8;stroke-width:1}
+    .dg .dark{fill:#1c1d1f;stroke:none}
+    .dg .t{font-size:13px;fill:#1b1c1e}
+    .dg .tb{font-size:13px;font-weight:600;fill:#1b1c1e}
+    .dg .tm{font-size:11.5px;fill:#2a2c2f}
+    .dg .ts{font-size:10.5px;fill:#5d6065}
+    .dg .tt{font-size:17px;font-weight:600;fill:#1b1c1e}
+    .dg .acc{fill:#9a3412}
+    .dg .line{fill:none;stroke:#8e8a80;stroke-width:1.2}
+    .dg .dash{fill:none;stroke:#8e8a80;stroke-width:1.2;stroke-dasharray:4 4}
+  </style>
+  <defs>
+    <marker id="f1a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8e8a80"/>
+    </marker>
+  </defs>
+  <g class="dg">
+    <rect x="0.5" y="0.5" width="449" height="423" fill="none" stroke="#ddd8cd"/>
+    <rect x="490.5" y="0.5" width="449" height="423" fill="none" stroke="#ddd8cd"/>
+
+    <text class="tt" x="24" y="36">gstack</text>
+    <text class="ts" x="24" y="56">가상의 회사 · 역할 분할</text>
+    <text class="ts acc" x="424" y="36" text-anchor="end">축 · 역할</text>
+
+    <rect class="box" x="130" y="72" width="190" height="34"/>
+    <text class="t" x="225" y="94" text-anchor="middle">하나의 요청</text>
+    <path class="line" d="M225,106 V124" marker-end="url(#f1a)"/>
+    <path class="line" d="M225,124 H44 V322"/>
+    <path class="line" d="M44,154 H64" marker-end="url(#f1a)"/>
+    <path class="line" d="M44,196 H64" marker-end="url(#f1a)"/>
+    <path class="line" d="M44,238 H64" marker-end="url(#f1a)"/>
+    <path class="line" d="M44,280 H64" marker-end="url(#f1a)"/>
+    <path class="line" d="M44,322 H64" marker-end="url(#f1a)"/>
+
+    <rect class="box" x="64" y="138" width="340" height="32"/>
+    <text class="t" x="84" y="159">CEO</text>
+    <rect class="box" x="64" y="180" width="340" height="32"/>
+    <text class="t" x="84" y="201">엔지니어링 매니저</text>
+    <rect class="box" x="64" y="222" width="340" height="32"/>
+    <text class="t" x="84" y="243">디자이너</text>
+    <rect class="box" x="64" y="264" width="340" height="32"/>
+    <text class="t" x="84" y="285">QA 리드</text>
+    <rect class="box" x="64" y="306" width="340" height="32"/>
+    <text class="t" x="84" y="327">보안 책임자</text>
+
+    <path class="line" d="M234,338 V352" marker-end="url(#f1a)"/>
+    <rect class="box" x="64" y="354" width="340" height="54"/>
+    <text class="tm" x="234" y="376" text-anchor="middle">동일 모델 · 동일 코드베이스</text>
+    <text class="ts" x="234" y="394" text-anchor="middle">산출물: 기획 단계 다각도 리뷰</text>
+
+    <text class="tt" x="514" y="36">pstack</text>
+    <text class="ts" x="514" y="56">시니어 장인 한 명 · 작업 유형 분할</text>
+    <text class="ts acc" x="914" y="36" text-anchor="end">축 · 작업 유형</text>
+
+    <rect class="box" x="616" y="72" width="190" height="34"/>
+    <text class="t" x="711" y="94" text-anchor="middle">하나의 요청</text>
+    <path class="line" d="M711,106 V126" marker-end="url(#f1a)"/>
+
+    <rect class="dark" x="596" y="126" width="230" height="50"/>
+    <text x="711" y="149" text-anchor="middle" font-size="13.5" font-weight="600" fill="#f7f4ec">poteto-mode</text>
+    <text x="711" y="166" text-anchor="middle" font-size="10.5" fill="#c9c4b8">작업 유형 판별 · 원칙 인덱스 24</text>
+
+    <path class="line" d="M711,176 V190" marker-end="url(#f1a)"/>
+    <path class="line" d="M711,190 H536 M711,190 H886"/>
+    <path class="line" d="M573,190 V200" marker-end="url(#f1a)"/>
+    <path class="line" d="M657,190 V200" marker-end="url(#f1a)"/>
+    <path class="line" d="M741,190 V200" marker-end="url(#f1a)"/>
+    <path class="line" d="M825,190 V200" marker-end="url(#f1a)"/>
+
+    <rect class="box" x="530" y="200" width="86" height="30"/>
+    <text class="tm" x="573" y="219" text-anchor="middle">bug fix</text>
+    <rect class="box" x="614" y="200" width="86" height="30"/>
+    <text class="tm" x="657" y="219" text-anchor="middle">feature</text>
+    <rect class="box" x="698" y="200" width="86" height="30"/>
+    <text class="tm" x="741" y="219" text-anchor="middle">refactor</text>
+    <rect class="box" x="782" y="200" width="86" height="30"/>
+    <text class="tm" x="825" y="219" text-anchor="middle">perf</text>
+
+    <path class="line" d="M573,230 V240 M657,230 V240 M741,230 V240 M825,230 V240"/>
+    <path class="line" d="M573,240 H825"/>
+    <path class="line" d="M711,240 V252" marker-end="url(#f1a)"/>
+
+    <rect class="box" x="596" y="252" width="230" height="48"/>
+    <text class="tm" x="711" y="273" text-anchor="middle">단계 복사 (verbatim)</text>
+    <text class="ts" x="711" y="290" text-anchor="middle">건너뛴 단계는 이유를 기록</text>
+
+    <path class="line" d="M711,300 V316" marker-end="url(#f1a)"/>
+    <rect class="box" x="596" y="316" width="230" height="44"/>
+    <text class="tm" x="711" y="335" text-anchor="middle">검증 게이트</text>
+    <text class="ts" x="711" y="351" text-anchor="middle">실행 증거 없으면 미완료</text>
+
+    <path class="line" d="M711,360 V374" marker-end="url(#f1a)"/>
+    <text class="tb" x="711" y="392" text-anchor="middle">작은 커밋 · ready PR</text>
+    <text class="ts" x="711" y="410" text-anchor="middle">모든 경로가 같은 실증 게이트를 통과한다</text>
+  </g>
+</svg>
+</div>
+<figcaption><span class="fig-no">그림 1</span><strong>gstack과 pstack의 구조 비교</strong> — gstack은 역할(페르소나)로, pstack은 작업 유형으로 요청을 나눈다. pstack은 어떤 경로든 실행 증거와 PR에서 끝난다.</figcaption>
+</figure>
+
+<h2 id="s1-4">1.4 전체 아키텍처 (실측)</h2>
+<pre><code>pstack/                                  ← 폴더 하나. 플러그인 = 마크다운 + 스크립트 몇 개
+├── README.md                            ← 원저자의 선언문 + 전체 색인
+├── plugin.json / .cursor-plugin/plugin.json   ← v0.15.51, MIT, author: Lauren Tan
+├── skills/            (60개 폴더)
+│   ├── poteto-mode/   ← 라우터(진입점). 이 안에 playbooks/ 22개
+│   ├── principle-*/   ← 원칙 24개 (각 1개 원칙 = 1개 스킬)
+│   └── 그 외 35개     ← 작업용 스킬 (how, why, arena, swarm, interrogate, tdd, unslop…)
+├── agents/            ← 서브에이전트 2개: poteto-agent, comment-sicko
+├── docs/guide/        ← 10장짜리 공식 가이드(설치→이해→설계→구현→검증→야간실행→원칙→커스터마이즈→함정)
+├── docs/harness/      ← Claude Code 어댑터 문서
+└── automations/benny/ ← 잠들어 있는(dormant) Slack 이슈 자동화 팩 — Cursor 전용
+</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>구성 요소</th>
+<th>개수</th>
+<th>역할</th>
+<th>근거</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>라우터</td>
+<td>1 (<code>poteto-mode</code>)</td>
+<td>작업을 플레이북에 매칭, 단계 복사, 스킬 라우팅, 답변 규칙 강제</td>
+<td><code>skills/poteto-mode/SKILL.md</code></td>
+</tr>
+<tr>
+<td>플레이북</td>
+<td>22</td>
+<td>작업 유형별 레시피(단계 목록)</td>
+<td><code>skills/poteto-mode/playbooks/</code></td>
+</tr>
+<tr>
+<td>원칙</td>
+<td>24</td>
+<td>한 줄 규칙 + 판단 기준. "적용"이 아니라 "조향(steering)"용 어휘</td>
+<td><code>skills/principle-*/SKILL.md</code></td>
+</tr>
+<tr>
+<td>작업 스킬</td>
+<td>35 (+라우터 = 36)</td>
+<td>상황별 도구</td>
+<td><code>skills/*</code></td>
+</tr>
+<tr>
+<td>서브에이전트</td>
+<td>2</td>
+<td><code>poteto-agent</code>(코드 작성 위임), <code>comment-sicko</code>(주석 혐오 리뷰어)</td>
+<td><code>agents/</code></td>
+</tr>
+<tr>
+<td>자동화 팩</td>
+<td>1 (benny)</td>
+<td>Slack 이슈 트리아지→재현→수정. Cursor Automations 전용, 기본 비활성</td>
+<td><code>automations/benny/</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>실체는 마크다운입니다. <code>skills/</code> 아래 마크다운 전체(60개 스킬 본문 + 참조 문서)가 약 49,314단어(공백 기준, 실측), 라우터+플레이북이 약 9,861단어입니다. 모델을 바꾸지도, 프로그램을 설치하지도 않습니다. <code>[실측]</code></p>
+<figure id="fig-2">
+<div class="fig-scroll">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 570" role="img" aria-label="pstack 전체 아키텍처 흐름도">
+  <style>
+    .dg text{font-family:"Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+    .dg .box{fill:#fff;stroke:#c9c4b8;stroke-width:1}
+    .dg .dark{fill:#1c1d1f;stroke:none}
+    .dg .t{font-size:13px;fill:#1b1c1e}
+    .dg .tb{font-size:13px;font-weight:600;fill:#1b1c1e}
+    .dg .tm{font-size:11.5px;fill:#2a2c2f}
+    .dg .ts{font-size:10.5px;fill:#5d6065}
+    .dg .acc{fill:#9a3412}
+    .dg .line{fill:none;stroke:#8e8a80;stroke-width:1.2}
+    .dg .dash{fill:none;stroke:#8e8a80;stroke-width:1.2;stroke-dasharray:4 4}
+  </style>
+  <defs>
+    <marker id="f2a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8e8a80"/>
+    </marker>
+  </defs>
+  <g class="dg">
+    <rect class="box" x="350" y="16" width="260" height="36"/>
+    <text class="t" x="480" y="39" text-anchor="middle">사용자 프롬프트</text>
+    <path class="line" d="M480,52 V68" marker-end="url(#f2a)"/>
+
+    <rect class="dark" x="280" y="70" width="400" height="70"/>
+    <text x="480" y="97" text-anchor="middle" font-size="15" font-weight="600" fill="#f7f4ec">poteto-mode — 라우터</text>
+    <text x="480" y="117" text-anchor="middle" font-size="11" fill="#c9c4b8">원칙 24 읽기 · 목표와 최소 변경 먼저 복창</text>
+
+    <path class="line" d="M480,140 V160" marker-end="url(#f2a)"/>
+
+    <rect class="box" x="40" y="162" width="520" height="196"/>
+    <text class="tb" x="62" y="188">플레이북 22</text>
+    <text class="ts" x="62" y="206">레시피의 단계를 할 일 목록에 그대로 복사</text>
+
+    <rect class="box" x="62" y="220" width="150" height="26"/>
+    <text class="tm" x="137" y="238" text-anchor="middle">bug fix</text>
+    <rect class="box" x="224" y="220" width="150" height="26"/>
+    <text class="tm" x="299" y="238" text-anchor="middle">feature</text>
+    <rect class="box" x="386" y="220" width="150" height="26"/>
+    <text class="tm" x="461" y="238" text-anchor="middle">refactoring</text>
+
+    <rect class="box" x="62" y="252" width="150" height="26"/>
+    <text class="tm" x="137" y="270" text-anchor="middle">perf</text>
+    <rect class="box" x="224" y="252" width="150" height="26"/>
+    <text class="tm" x="299" y="270" text-anchor="middle">prototype</text>
+    <rect class="box" x="386" y="252" width="150" height="26"/>
+    <text class="tm" x="461" y="270" text-anchor="middle">investigation</text>
+
+    <rect class="box" x="62" y="284" width="150" height="26"/>
+    <text class="tm" x="137" y="302" text-anchor="middle">hillclimb</text>
+    <rect class="box" x="224" y="284" width="150" height="26"/>
+    <text class="tm" x="299" y="302" text-anchor="middle">autopilot-full</text>
+    <rect class="box" x="386" y="284" width="150" height="26"/>
+    <text class="tm" x="461" y="302" text-anchor="middle">+14개</text>
+
+    <text class="ts" x="62" y="336">건너뛴 단계는 삭제하지 않고 이유를 적는다</text>
+
+    <path class="dash" d="M560,260 H620" marker-end="url(#f2a)"/>
+    <text class="ts" x="590" y="250" text-anchor="middle">단계 라우팅</text>
+
+    <rect class="box" x="620" y="162" width="300" height="196"/>
+    <text class="tb" x="640" y="188">작업 스킬 35 (+라우터)</text>
+    <text class="ts" x="640" y="206">36개 중 라우터를 뺀 나머지</text>
+    <text class="tm" x="640" y="232" font-family="ui-monospace,Menlo,monospace">/how  /why  /architect</text>
+    <text class="tm" x="640" y="258" font-family="ui-monospace,Menlo,monospace">/arena  /swarm  /interrogate</text>
+    <text class="tm" x="640" y="284" font-family="ui-monospace,Menlo,monospace">/tdd  /blast-radius</text>
+    <text class="tm" x="640" y="310" font-family="ui-monospace,Menlo,monospace">/create-verification-skill</text>
+    <text class="tm" x="640" y="336" font-family="ui-monospace,Menlo,monospace">/no-comments  /ketchup  …</text>
+
+    <rect class="box" x="620" y="376" width="300" height="72"/>
+    <text class="tb" x="640" y="400">원칙 24</text>
+    <text class="ts" x="640" y="420">이름으로 조향하는 어휘</text>
+    <text class="ts" x="640" y="436">어떤 결정을 바꿨는지 답변에 명시</text>
+
+    <rect class="box" x="620" y="460" width="300" height="80"/>
+    <text class="tb" x="640" y="484">서브에이전트 2</text>
+    <text class="ts" x="640" y="504">poteto-agent · comment-sicko</text>
+    <text class="ts" x="640" y="522">automations/benny (dormant)</text>
+
+    <path class="line" d="M300,358 V376" marker-end="url(#f2a)"/>
+    <rect class="box" x="40" y="376" width="520" height="58"/>
+    <text class="tb" x="62" y="400">검증</text>
+    <text class="ts" x="62" y="420">실제 앱 · 명령 출력 · 측정값 · 스크린샷</text>
+
+    <path class="line" d="M300,434 V452" marker-end="url(#f2a)"/>
+    <rect class="box" x="40" y="452" width="520" height="58"/>
+    <text class="tb" x="62" y="476">작은 커밋 → ready PR</text>
+    <text class="ts" x="62" y="496">1분 브리핑: 왜 · 무엇 · 무엇을 안 했나 · 어떻게 검증</text>
+
+    <text class="ts acc" x="40" y="540">잠금 — 스킬 60개 중 59개가 disable-model-invocation: true. 라우터 없이는 로드되지 않는다.</text>
+  </g>
+</svg>
+</div>
+<figcaption><span class="fig-no">그림 2</span><strong>pstack 전체 아키텍처</strong> — 라우터가 22개 플레이북 중 하나를 골라 단계를 복사하고, 단계가 필요로 할 때 35개 작업 스킬을 부른다. 원칙 24개는 판단을 조향하는 어휘로 남는다.</figcaption>
+</figure>
+
+<h2 id="s1-5">1.5 스킬은 잠겨 있다 — 라우터가 없으면 아무 일도 일어나지 않는 이유</h2>
+<ul>
+<li>스킬 60개 중 59개에 <code>disable-model-invocation: true</code>가 붙어 있습니다(예외는 <code>setup-pstack</code> 하나). 이 플래그는 모델이 키워드만 보고 스스로 스킬을 끌어오는 것을 막습니다. "리팩터링"이라는 단어가 나왔다고 리팩터링 원칙이 엉뚱한 작업에 로드되면 안 되기 때문입니다.</li>
+<li>그래서 <code>/poteto-mode</code> 없이 설치만 한 pstack은 호출되지 않는 스킬 모음입니다. 라우터가 작업 유형을 지정하기 전에는 잠긴 스킬이 로드되지 않습니다. <code>[frontmatter 실측]</code></li>
+<li>라우팅을 켜는 방법은 런타임마다 다릅니다(부트 훅, 확장, 플러그인). 3부에서 다룹니다.</li>
+</ul>
+<h2 id="s1-6">1.6 라우터가 실제로 강제하는 것</h2>
+<p><code>skills/poteto-mode/SKILL.md</code> 원문에서 확인한, 다른 스킬 묶음과 구별되는 장치들입니다.</p>
+<p><strong>(1) Non-negotiables — 첫 메시지 규칙</strong></p>
+<ul>
+<li>첫 메시지에서 사용자의 목표와 "그 목표를 만족하는 가장 작은 변경"을 먼저 복창하고 진행합니다.</li>
+<li>모든 서브에이전트 브리핑, PR의 <code>## Why</code>, 최종 보고서는 목표 문장으로 시작합니다.</li>
+</ul>
+<p><strong>(2) 단계 누락 방지</strong></p>
+<ul>
+<li>플레이북 단계를 할 일 목록에 글자 그대로(verbatim) 복사합니다.</li>
+<li>건너뛰는 단계도 삭제하지 않고 이유를 적습니다. 에이전트가 귀찮은 단계, 특히 검증을 조용히 빼먹기 어렵게 만드는 장치입니다. <code>[영상]</code></li>
+</ul>
+<p><strong>(3) 자율성 경계 (<code>## Autonomy</code>)</strong></p>
+<ul>
+<li>"그냥 해라": 모든 MCP 도구 사용, 되돌릴 수 있는 일, 외부 행동(팀 채팅, 티켓 갱신, eval 실행)은 묻지 않고 진행합니다.</li>
+<li>"항상 멈춰라": 되돌릴 수 없는 쓰기 — 공유 브랜치 강제 푸시, 배포, 데이터 삭제, 고객 메시지.</li>
+<li>세션 오버라이드: "멈추지 마" / "자고 올게" / "끝까지 돌려" / "완전 자율"이면 계속 진행합니다.</li>
+<li>"아니오는 유효한 답": 동의가 기본값이 아닙니다. 추천은 판단이지 검증이 아니며, 아부보다 솔직함을 우선합니다. <code>[1차]</code></li>
+</ul>
+<p><strong>(4) 답변 규칙</strong></p>
+<ul>
+<li>"짧은 평서문. 긴 대시(—) 금지, 콜론을 접속사로 쓰지 말 것. 사용자에게 달라지는 것부터."</li>
+<li>모든 주장에 라벨을 붙입니다: measured(측정함) / inferred(추론함) / guess(추측함).</li>
+<li>"실행할 수 있는 확인을 사람에게 떠넘기지 말 것."</li>
+<li>결과적으로 보고서에서 "아마 이게 원인입니다"와 "로그로 확인한 원인입니다"가 구분됩니다. <code>[1차 + 영상]</code></li>
+</ul>
+<p><strong>(5) 모델 라우팅</strong></p>
+<ul>
+<li>역할별 모델: 코드·글쓰기·판단 <code>opus 5.5 xhigh</code>, 단순 기계적 수정 <code>opus 5.5 high</code>, 다각도 리뷰 패널은 벤더가 다른 3개 모델(fable 5.2 / opus 5.5 / gemini 4 neon). 어떤 역할도 xhigh 위로는 올리지 않습니다.</li>
+<li><code>fable 5.2</code>는 예외적으로만: 사용자가 그 작업에 직접 지명했거나, 같은 브리프로 opus 5.5 xhigh가 두 번 실패했을 때. "난이도만으로는 자격이 없다."</li>
+<li>이 표는 <code>/setup-pstack</code>이 쓰는 사용자 시트로 덮어쓸 수 있습니다.</li>
+</ul>
+<hr>
+<h1 id="part-2">2부. 상세 매뉴얼과 사용법</h1>
+<h2 id="s2-1">2.1 설치 (원본: Cursor / Claude Code)</h2>
+<pre><code class="language-bash"># Cursor
+/add-plugin pstack
+
+# Claude Code
+/plugin marketplace add cursor/plugins
+/plugin install pstack@cursor-plugins
+</code></pre>
+<ul>
+<li>Claude Code는 서드파티 마켓플레이스의 자동 업데이트를 꺼 두므로, 켜려면 <code>/plugin</code> → Marketplaces → <code>cursor-plugins</code> → Enable auto-update. 수동 갱신은 <code>claude plugin update pstack@cursor-plugins</code>.</li>
+<li>Claude Code는 플러그인 명령에 접두사를 붙입니다. <code>/poteto-mode</code> → <code>/pstack:poteto-mode</code>. 나머지 이름 매핑은 <code>docs/harness/claude-code.md</code>.</li>
+<li>Claude Code에서 <code>/pstack:setup-pstack</code>은 모델 선택을 <code>~/.claude/rules/pstack-models.md</code>에 씁니다. bugbot·automations 같은 Cursor 전용 기능이 필요한 단계는 한 줄 메모를 남기고 건너뜁니다.</li>
+<li>원문 내 불일치: README는 위 경로(<code>rules/</code>)를, <code>setup-pstack</code> 스킬과 포팅의 런타임 표는 <code>&lt;config&gt;/pstack-models.md</code>(=<code>~/.claude/pstack-models.md</code>)에 <code>CLAUDE.md</code>의 <code>@</code> 포함 줄로 로드하는 방식을 적고 있습니다. 실제 파일 위치를 확인할 때는 두 곳을 다 보십시오.</li>
+<li>같은 폴더를 Claude Code용으로 생성한 사본이 리포 루트의 <code>harness/pstack/</code>에 있고, CI가 이 사본이 낡으면 실패합니다(유지보수자용 정보).</li>
+</ul>
+<p>출처: <a href="https://github.com/cursor/plugins/blob/main/pstack/README.md">README#install</a></p>
+<h2 id="s2-2">2.2 초기 설정: <code>/setup-pstack</code></h2>
+<p>설정은 명령 하나와 짧은 대화로 끝납니다. 이 스킬은 지금 런타임에서 실제로 쓸 수 있는 모델만 열거해 역할별로 물어보고, 작은 설정 파일 한 장을 씁니다.</p>
+<p><strong>역할(role) 목록 — 시트에 들어가는 줄</strong> (아래는 스킬에 박힌 일반 템플릿입니다. 실제 시트에는 그 런타임이 열거한 모델 ID가 들어가며, Copilot·OpenCode에서는 Claude 패밀리 이름이 아니라 계정이 노출하는 모델 ID가 쓰입니다.)</p>
+<pre><code class="language-markdown">feature, refactoring: sonnet
+bug-fix: opus
+perf-issue: opus
+hillclimb: opus
+judgment and prose: opus
+strongest judgment: fable
+arena runners: opus, fable, sonnet, haiku
+arena cross-judge pool: opus, fable, sonnet, haiku
+swarm workers: opus
+interrogate reviewers: opus, fable, sonnet, haiku
+thermos reviewers: opus
+no-comments reviewer: opus
+
+default effort: session
+session hook: on
+</code></pre>
+<p><strong>규칙</strong></p>
+<ul>
+<li>패널 역할(<code>arena runners</code>, <code>interrogate reviewers</code>)의 값은 리스트이고, 항목 하나당 서브에이전트 하나가 돕니다. 리스트 길이가 곧 패널 크기입니다.</li>
+<li><code>inherit-parent</code> 또는 <code>auto</code>는 모델 필드를 생략해 부모 세션 모델을 상속한다는 뜻입니다. 모델 슬러그가 아닙니다.</li>
+<li>추론 강도(effort)는 <code>low / medium / high / xhigh / max / session</code> 중 하나이며, 역할 값 뒤에 <code>@xhigh</code>처럼 붙입니다.</li>
+<li>줄을 지우면 그 역할은 스킬 기본값으로 돌아갑니다. 재실행은 시트를 통째로 덮어써서 멱등합니다.</li>
+<li><code>session hook: off</code>는 라우팅 훅을 끄고 <code>/poteto-mode</code>를 직접 부를 때만 쓰겠다는 뜻입니다.</li>
+</ul>
+<p><strong>설정 마지막에 두 번 제안(한 번만 묻고, 아니면 넘어감)</strong></p>
+<ol>
+<li><code>/create-verification-skill</code> — 프로젝트에서 앱을 실제로 띄워 조작하고 증거를 남기는 스킬을 만듭니다. 공식 가이드의 조언: "pstack이 처음이라면 예스. 자기 일을 스스로 확인할 수 있는 에이전트는 통과할 때까지 계속하고, 못 하는 에이전트는 모든 결과를 사람에게 되돌린다. 이 가이드 전체에서 검증 스킬이 투자 대비 효과가 가장 크다."</li>
+<li><code>/create-formal-verification-skill</code> — 동시성·재시도·상태기계·파서처럼 테스트가 닿기 어려운 곳에 TLA+/Lean/Kani 같은 도구로 속성 하나를 증명합니다. 해당 코드가 없으면 아니오.</li>
+</ol>
+<p><strong>비용 통제(공식 가이드의 조언)</strong>: 더 작은 추론 예산, 더 싼 모델(강한 모델은 메인 채팅에, 코드 역할엔 빠른 모델), <code>auto</code> 상속, 패널 리스트 축소, 그리고 "엄격함이 필요한 일에만 <code>/poteto-mode</code>를 아껴 쓸 것 — 작고 자명한 수정에는 쓰지 말 것."</p>
+<h2 id="s2-3">2.3 <code>/poteto-mode</code> 작동 방식</h2>
+<p>호출하면 세 가지를 합니다(README 원문).</p>
+<ol>
+<li>요청을 플레이북 하나에 매칭하고, 그 플레이북의 단계를 할 일 목록 첫 항목들로 글자 그대로 복사합니다.</li>
+<li>그 단계가 발동할 때 다른 스킬로 라우팅합니다.</li>
+<li>답변 규칙(unslop, 소비자/유지보수자 프레이밍)을 적용해 씁니다.</li>
+</ol>
+<pre><code>사용자 프롬프트
+   └→ poteto-mode
+        ├ 원칙 인덱스(24개) 읽기
+        ├ 작업 매칭 ─┬ 읽기 전용 질문      → Investigation
+        │             ├ 결함               → Bug fix
+        │             ├ 새 동작           → Feature
+        │             ├ 구조만 변경       → Refactoring
+        │             ├ 측정된 느림       → Perf issue
+        │             └ 대규모/무매칭      → figure-it-out
+        ├ 각 단계에서 how / why / architect / arena / swarm / interrogate / tdd / no-comments 호출
+        └ 검증 증거 첨부 → PR
+</code></pre>
+<p><strong>대화에 계속 유지하려면</strong>: <code>/</code> 메뉴에서 <code>poteto-mode</code>를 고르고 Option+Enter(Mac) / Alt+Enter(Windows). 커스텀 모드가 되어 매 턴 유지됩니다. 그냥 Enter는 한 메시지에만 붙습니다. Cursor의 <code>/loop</code>와 조합하면 여러 시간 동안 엄격함을 유지한 채 돌릴 수 있습니다. (Cursor 전용. OpenCode/Copilot에는 <code>/loop</code>가 없고 대체 수단이 다릅니다 — 3.5절)</p>
+<p><strong>플레이북 22종 전체 표</strong> (원문 README 표를 번역·정리)</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>플레이북</th>
+<th>언제</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>investigation</td>
+<td>읽기 전용 질문. "X는 어떻게 동작해? Y는 왜 이렇게 만들었어? 확실해?"</td>
+</tr>
+<tr>
+<td>bug fix</td>
+<td>결함 재현 → 근본 원인 → 런타임 증거와 함께 수정</td>
+</tr>
+<tr>
+<td>perf</td>
+<td>측정된 느림을 추적해 베이스라인 대비 개선</td>
+</tr>
+<tr>
+<td>hillclimb</td>
+<td>지표 하나를 목표까지 과학적으로 개선. 가설→전후 측정→채택된 승리마다 커밋 1개</td>
+</tr>
+<tr>
+<td>runtime forensics</td>
+<td>살아 있는 증상(누수, idle CPU 스핀, 글리치)을 계측으로 진단</td>
+</tr>
+<tr>
+<td>trace forensics</td>
+<td>캡처된 프로파일(cpuprofile, trace, spindump, heap snapshot) 진단</td>
+</tr>
+<tr>
+<td>feature</td>
+<td>새 동작/변경. 먼저 데이터 모양을 명명하고 구현</td>
+</tr>
+<tr>
+<td>refactoring</td>
+<td>동작 보존하며 구조 변경</td>
+</tr>
+<tr>
+<td>prototype</td>
+<td>결정을 싸게 내리기 위한 버리는 스케치 (UI/알고리즘/타이밍)</td>
+</tr>
+<tr>
+<td>visual parity</td>
+<td>두 구현의 픽셀 단위 UI 동일성</td>
+</tr>
+<tr>
+<td>authoring a skill</td>
+<td>SKILL.md 작성·수정</td>
+</tr>
+<tr>
+<td>eval</td>
+<td>스킬/프롬프트 변경이 에이전트 행동에 미치는 영향 측정(블라인드)</td>
+</tr>
+<tr>
+<td>babysit</td>
+<td>PR 또는 스택을 merge-ready까지: 충돌 → 리뷰 스레드 → CI</td>
+</tr>
+<tr>
+<td>shipping</td>
+<td>초록 스택을 독립 검증한 뒤 아래에서부터 연속 구간만 착지</td>
+</tr>
+<tr>
+<td>autonomous run</td>
+<td>긴 작업을 멈추지 않고 완주</td>
+</tr>
+<tr>
+<td>autopilot-full</td>
+<td>독립 PR들을 머지까지. PR마다 오너 1명, 코드 준비된 head마다 swarm 검증</td>
+</tr>
+<tr>
+<td>autopilot-stack</td>
+<td>autopilot-full에서 머지만 제외. 사람이 리뷰·착지</td>
+</tr>
+<tr>
+<td>session pickup</td>
+<td>이전 에이전트의 진행 중 작업을 인계받기</td>
+</tr>
+<tr>
+<td>pause safely</td>
+<td>진행 중 작업을 깨끗하게 중단(재개 가능하게)</td>
+</tr>
+<tr>
+<td>multi-phase plan</td>
+<td>여러 단계/스택 PR에 걸친 작업</td>
+</tr>
+<tr>
+<td>worktree cleanup</td>
+<td>머지·방치된 워크트리와 오래된 iOS 시뮬레이터 정리(안전 게이트)</td>
+</tr>
+<tr>
+<td>opening a pr</td>
+<td>작은 순서 커밋들로 ready PR 열기(다른 모든 플레이북 끝에서 호출)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>프롬프트에 넣을 5요소</strong> (공식 가이드 02장): 목표 / 합격·불합격이 갈리는 완료 조건 / 보고 싶은 증거(실제 명령 출력, 영상, 저장된 값, 전후 수치) / 이미 아는 것(증상, 재현 절차, 로그 한 줄) / 실제 제약("먼저 재현", "코드는 아직 건드리지 마", "동작 변경 0").</p>
+<pre><code>/poteto-mode the csv export drops its last row since yesterday's deploy.
+failing job id is 4812. repro first, then fix.
+done means the 60k-row fixture exports every row. show me the row counts before and after.
+</code></pre>
+<p><strong>넣지 말 것</strong>: ① 어떻게(수단은 에이전트에게 맡김) ② 원인에 대한 내 추측(먼저 에이전트가 문제를 자기 말로 복창하게 하고, 그다음 공유) ③ 스킬 목록 나열("use /architect then /arena…") — 플레이북이 이미 순서를 정해 두었고, 손으로 쓴 순서는 보통 단계를 재배열하거나 빠뜨립니다.</p>
+<h2 id="s2-4">2.4 실전 흐름: 0→1이 아니라 1→N</h2>
+<p>공식 가이드와 영상이 같은 결론입니다. pstack에는 "앱을 처음부터 만들어 줘" 플레이북이 없습니다. 첫 뼈대는 평소처럼 만들고, 그다음부터 씁니다. 순서는 다음과 같습니다(영상 4단계 타임라인 + 가이드 대응).</p>
+<p><strong>① 시안 비교 → <code>prototype</code> 플레이북</strong></p>
+<p>"투두 목록 화면을 카드형·리스트형·칸형 세 가지로 만들어 비교하고 싶어" → 프로토타입 플레이북 선택.</p>
+<ul>
+<li>먼저 이 시안으로 무엇을 결정할지 정합니다. 결정할 게 없으면 시안을 만들지 않습니다.</li>
+<li>실제 소스와 분리된 임시 폴더에, 테스트 없이, 순수 HTML로 대충 만듭니다.</li>
+<li>세 시안을 버튼 하나로 전환되게 한 화면에 묶고, 각각 스크린샷을 찍어 장단점과 추천안을 냅니다.</li>
+<li>"이 코드는 버리는 겁니다"를 명시합니다.</li>
+<li>여기서만 원칙이 뒤집힙니다. 평소엔 코드 품질에 깐깐하지만, 시안 단계에선 품질보다 싸고 빠른 결정을 우선합니다. 목적이 코드가 아니라 결정이기 때문입니다. <code>[영상 + 가이드 04장]</code></li>
+</ul>
+<figure id="fig-3">
+<div class="fig-scroll">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" role="img" aria-label="prototype 단계에서 원칙이 반전되는 구조">
+  <style>
+    .dg text{font-family:"Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+    .dg .t{font-size:12.5px;fill:#1b1c1e}
+    .dg .tb{font-size:13px;font-weight:600;fill:#1b1c1e}
+    .dg .ts{font-size:10.5px;fill:#5d6065}
+    .dg .acc{fill:#9a3412}
+    .dg .line{fill:none;stroke:#8e8a80;stroke-width:1.2}
+  </style>
+  <defs>
+    <marker id="f3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8e8a80"/>
+    </marker>
+  </defs>
+  <g class="dg">
+    <rect x="0.5" y="0.5" width="759" height="181" fill="none" stroke="#ddd8cd"/>
+    <text class="tb" x="24" y="34">제품 코드 작업</text>
+    <text class="ts" x="24" y="52">bug fix · feature · refactoring — 코드가 남는다</text>
+    <text class="t" x="24" y="84">목적 — 동작하는 코드</text>
+    <text class="t" x="24" y="110">테스트를 먼저 쓰고 통과시킨다</text>
+    <text class="t" x="24" y="136">품질 기준 엄격: 재현 → 수정 → 검증</text>
+    <text class="t" x="24" y="162">산출물 — 검증 증거 + ready PR</text>
+    <rect x="520" y="76" width="216" height="86" fill="none" stroke="#e4dfd4"/>
+    <text class="ts" x="540" y="102">여기서 엄격함이 값을 한다</text>
+    <text class="ts" x="540" y="122">재현 · 테스트 · 증거</text>
+    <text class="ts" x="540" y="142">건너뛰려면 이유를 쓴다</text>
+
+    <path class="line" d="M380,188 V240" marker-end="url(#f3a)"/>
+    <path class="line" d="M380,240 V188" marker-end="url(#f3a)"/>
+    <text class="ts acc" x="396" y="218">품질 기준 반전</text>
+
+    <rect x="0.5" y="247.5" width="759" height="181" fill="none" stroke="#ddd8cd"/>
+    <text class="tb" x="24" y="281">prototype — 시안 비교</text>
+    <text class="ts" x="24" y="299">결정을 위한 버리는 스케치</text>
+    <text class="t" x="24" y="331">목적 — 싸게 결정을 내리는 것</text>
+    <text class="t" x="24" y="357">테스트 없음 · 임시 폴더 · 순수 HTML</text>
+    <text class="t" x="24" y="383">이 코드는 버린다</text>
+    <text class="t" x="24" y="409">산출물 — 스크린샷 + 장단점 + 추천안</text>
+    <rect x="520" y="323" width="216" height="86" fill="none" stroke="#e4dfd4"/>
+    <text class="ts" x="540" y="349">결정할 것이 없으면</text>
+    <text class="ts" x="540" y="369">시안을 만들지 않는다</text>
+    <text class="ts" x="540" y="389">코드는 버린다</text>
+  </g>
+</svg>
+</div>
+<figcaption><span class="fig-no">그림 3</span><strong>prototype에서의 원칙 반전</strong> — prototype에서만 품질 기준이 뒤집힌다. 목적이 코드가 아니라 결정이기 때문이다.</figcaption>
+</figure>
+
+<p><strong>② <code>create-verification-skill</code> — 영상이 가장 중요한 스킬로 꼽은 단계</strong></p>
+<ul>
+<li>테스터에게 주는 인수인계 문서를 만드는 스킬입니다. 사람을 인터뷰하지 않고 저장소를 인터뷰해서 ① 앱을 어떻게 띄우는지 ② 띄워졌는지 어떻게 아는지 ③ 어디를 누르는지 ④ 무엇을 캡처해 보고하는지 ⑤ 끝나면 어떻게 정리하는지(<code>Launch / Doctor / Drive / Evidence / Cleanup</code> + <code>Helpers</code>)를 뽑아 <code>.cursor/skills/verify-&lt;app&gt;/</code>에 씁니다. 여기에 기능 지도(feature map) <code>features/</code>를 붙입니다(이 저장소의 실제 버튼 이름, 실제 명령으로).</li>
+<li>넘기기 전에 한 바퀴 직접 돌려 증명합니다. 원문: "한 번도 실행 안 된 스킬은 초안이지 결과물이 아니다."</li>
+<li>차이 구분이 중요합니다. E2E 테스트는 "이미 되던 게 안 깨졌나"를 보고, 검증 스킬은 "방금 만든 게 진짜 되나"를 AI가 직접 확인합니다. Playwright 테스트가 이미 있으면 그걸 가져다 씁니다. <code>[영상 + 가이드 06장]</code></li>
+<li>유지보수는 <code>/maintain-verification-skill</code>(하루 1회 권장, 자동화로 걸어 두기). 결과는 <code>clean / changed(검증 스킬 디렉터리 안의 교정 PR 1개) / blocked</code> 중 하나이고, 제품 코드는 건드리지 않습니다.</li>
+</ul>
+<p><strong>③ 기능 추가 → <code>feature</code> 플레이북 (+ <code>how</code>, <code>architect</code>)</strong></p>
+<ul>
+<li>"할 일에 마감일을 넣고 지난 건 빨강으로. 새로고침에도 유지되는지 확인해"</li>
+<li><code>how</code>로 지금 저장·렌더가 어떻게 되는지 파악하고 <code>architect</code>로 데이터 모양부터 확정합니다.</li>
+<li>여기서 <code>principle-model-the-domain</code>이 작동합니다. "완료"와 "기한 지남"을 각각 참/거짓 플래그로 붙이면 "완료인데 기한 지남"이라는 불가능한 조합이 생깁니다. 그래서 상태는 열림/완료로 두고, 기한 경과는 날짜로 계산합니다. <code>[영상 + 원칙 원문]</code></li>
+<li>병렬 분할 가능성을 점검합니다. 투두앱 정도면 파일 2개라 나눌 필요가 없습니다. 그래도 항목을 지우지 않고 이유를 적어 남깁니다.</li>
+<li>코드는 서브에이전트가 쓰고, 메인은 결과를 검토합니다.</li>
+</ul>
+<p><strong>④ 버그 수정 → <code>bug fix</code> 플레이북 (6단계 원문)</strong></p>
+<ol>
+<li>내가 직접 재현합니다(계측 프로토콜이 "사용자에게 재현을 부탁하라"고 해도, 제어면이 닿는 데까지 먼저 밀고, 못 닿는 구체적 이유가 있을 때만 묻습니다). 안 되면 트리거를 합성·조건을 좁혀서라도 터뜨립니다.</li>
+<li>이분 탐색으로 원인을 좁힙니다. 가설을 만들고 하나씩 제거합니다. 서브시스템 추적과 <code>why</code>(회귀 이력)로 가설을 심고, 상태가 불명확하면 계측을 추가해 실행 중에 읽습니다. 추측하지 않습니다.</li>
+<li>수정 계획을 세웁니다. 함수 경계를 넘으면 <code>architect</code> 먼저. 구현은 서브에이전트에 위임합니다(bug-fix 역할 모델).</li>
+<li>같은 면에서 검증합니다. 원래 재현이 이제 통과해야 합니다. "inconclusive"나 다른 면에서의 통과는 통과가 아닙니다.</li>
+<li>실패하는 재현이 수정보다 먼저 git 히스토리에 남도록 커밋을 배열합니다. (<code>tdd</code> 스킬: 싼 로컬 테스트 경로가 있을 때만)</li>
+<li><code>opening a pr</code>을 실행합니다.</li>
+</ol>
+<ul>
+<li>보고 형식: 무엇이 깨졌는지, 근본 원인, 수정, 어떻게 검증했는지 + 실패→통과 재현 출력을 그대로 붙여넣기.</li>
+<li>금기(원문): "혹시 도움이 될까 봐 넣는 이중 안전장치는 가설이지 수정이 아니다. 배포하지 않는다." 증거가 가설을 반박하면 그 가설이 유발한 변경을 되돌립니다. <code>[영상 + bug-fix.md]</code></li>
+</ul>
+<figure id="fig-4">
+<div class="fig-scroll">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 380" role="img" aria-label="bug fix 6단계 실증 루프와 보고 규칙">
+  <style>
+    .dg text{font-family:"Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+    .dg .box{fill:#fff;stroke:#c9c4b8;stroke-width:1}
+    .dg .t{font-size:12px;font-weight:600;fill:#1b1c1e}
+    .dg .ts{font-size:10.5px;fill:#5d6065}
+    .dg .tb{font-size:13px;font-weight:600;fill:#1b1c1e}
+    .dg .acc{fill:#9a3412}
+    .dg .line{fill:none;stroke:#8e8a80;stroke-width:1.2}
+    .dg .dash{fill:none;stroke:#9a3412;stroke-width:1.2;stroke-dasharray:4 4}
+  </style>
+  <defs>
+    <marker id="f4a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8e8a80"/>
+    </marker>
+    <marker id="f4b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9a3412"/>
+    </marker>
+  </defs>
+  <g class="dg">
+    <rect class="box" x="30" y="24" width="260" height="44"/>
+    <text class="t" x="48" y="43">1 · 재현</text>
+    <text class="ts" x="48" y="60">내가 직접, 제어면이 닿는 데까지</text>
+
+    <rect class="box" x="30" y="80" width="260" height="44"/>
+    <text class="t" x="48" y="99">2 · 원인 이분탐색</text>
+    <text class="ts" x="48" y="116">가설을 하나씩 제거 · 추측 금지</text>
+
+    <rect class="box" x="30" y="136" width="260" height="44"/>
+    <text class="t" x="48" y="155">3 · 수정 계획</text>
+    <text class="ts" x="48" y="172">경계를 넘으면 architect 먼저</text>
+
+    <rect class="box" x="30" y="192" width="260" height="44"/>
+    <text class="t" x="48" y="211">4 · 같은 면에서 검증</text>
+    <text class="ts" x="48" y="228">inconclusive는 통과가 아니다</text>
+
+    <rect class="box" x="30" y="248" width="260" height="44"/>
+    <text class="t" x="48" y="267">5 · 실패 테스트를 먼저 커밋</text>
+    <text class="ts" x="48" y="284">수정보다 앞선 히스토리</text>
+
+    <rect class="box" x="30" y="304" width="260" height="44"/>
+    <text class="t" x="48" y="323">6 · opening a pr</text>
+    <text class="ts" x="48" y="340">실패 → 통과 출력을 첨부</text>
+
+    <path class="line" d="M160,68 V80" marker-end="url(#f4a)"/>
+    <path class="line" d="M160,124 V136" marker-end="url(#f4a)"/>
+    <path class="line" d="M160,180 V192" marker-end="url(#f4a)"/>
+    <path class="line" d="M160,236 V248" marker-end="url(#f4a)"/>
+    <path class="line" d="M160,292 V304" marker-end="url(#f4a)"/>
+
+    <path class="dash" d="M290,214 H344 V102 H290" marker-end="url(#f4b)"/>
+    <text class="ts acc" x="350" y="162">검증 실패</text>
+
+    <rect class="box" x="400" y="24" width="510" height="150"/>
+    <text class="tb" x="420" y="50">보고 형식</text>
+    <text class="ts" x="420" y="78">무엇이 깨졌나 · 근본 원인 · 수정 · 어떻게 검증했나</text>
+    <text class="ts" x="420" y="100">실패 → 통과 재현 출력을 그대로 붙여넣기</text>
+    <text class="ts" x="420" y="122">이중 안전장치는 가설이다 — 배포하지 않는다</text>
+    <text class="ts" x="420" y="144">증거가 가설을 반박하면 그 변경을 되돌린다</text>
+
+    <rect class="box" x="400" y="192" width="510" height="156"/>
+    <text class="tb" x="420" y="218">검증 규칙</text>
+    <text class="ts" x="420" y="246">같은 면에서 통과해야 통과다</text>
+    <text class="ts" x="420" y="268">다른 면의 통과 · inconclusive는 실패</text>
+    <text class="ts" x="420" y="290">실패하는 재현이 수정보다 먼저 히스토리에 남는다</text>
+    <text class="ts" x="420" y="312">완료 선언 전에 실제 산출물로 확인한다</text>
+    <text class="ts" x="30" y="370">검증이 실패하면 2단계 가설로 돌아간다 — 루프는 한 번에 끝나지 않는다</text>
+  </g>
+</svg>
+</div>
+<figcaption><span class="fig-no">그림 4</span><strong>bug fix 6단계 실증 루프</strong> — 4단계에서 같은 면의 재현이 통과하지 못하면 2단계 가설로 돌아간다. 루프는 한 번에 끝나지 않는다.</figcaption>
+</figure>
+
+<p><strong>⑤ 리팩터링 → <code>refactoring</code> 플레이북</strong></p>
+<ul>
+<li>동작을 완전히 못 박는 테스트(추가·체크·삭제·마감일 시나리오)를 먼저 씁니다. <code>principle-subtract-before-you-add</code>로 안 쓰는 코드부터 지우고, 작은 단계로 옮기며 매번 테스트합니다. 마지막에 "읽기 쉬워졌나"를 따지고, 아니면 되돌립니다. "리팩터링했는데 코드가 더 안 읽히면 그건 리팩터링이 아니라 코드를 옮긴 것."</li>
+</ul>
+<p><strong>⑥ 국소 질문 → <code>blast-radius</code></strong></p>
+<p>작아 보이는 변경이 어디까지 영향을 주는지 찾고, "그래서 안전하다"는 근거 하나를 실제 코드를 돌려 증명합니다(주장이 아니라 실행).</p>
+<p><strong>⑦ PR</strong></p>
+<p><code>opening-a-pr</code>이 워크트리에서 작업을 작은 착지 가능 커밋으로 리베이스하고, diff를 정리하고(<code>/deslop</code>), 1분 브리핑 형식 본문(왜 바꿨나 / 무엇을 바꿨나 / 무엇을 일부러 안 했나 / 무엇을 깨뜨릴 수 있나 / 어떻게 검증했나)을 쓰고 ready로 엽니다.</p>
+<h2 id="s2-5">2.5 핵심 스킬 카탈로그 (실제 존재하는 36개 중 실전 빈도순)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>스킬</th>
+<th>한 줄 정의 (원문 요약)</th>
+<th>비고</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/poteto-mode</code></td>
+<td>비자명한 모든 작업의 기본 진입점(라우터)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>/how</code></td>
+<td>서브시스템이 어떻게 동작하는지. 시니어가 온보딩하듯 런타임 흐름·핵심 타입·비직관 지점. 읽기 전용 서브에이전트 1개</td>
+<td></td>
+</tr>
+<tr>
+<td><code>/why</code></td>
+<td>왜 이렇게 만들었는지. 코드가 아니라 기록(커밋·PR 논의)에서 답하고, 저자가 쓴 것을 인용하며, 자기 추론은 추론으로 표시하고, 기록이 답하지 못하는 것을 명시</td>
+<td>"아무도 이유를 안 써놨다"도 답</td>
+</tr>
+<tr>
+<td><code>/architect</code></td>
+<td>함수 경계를 넘는 코드 전에 호출자 사용법·타입·모듈 모양을 확정. 서로 다른 두 가지 형태를 스케치해 하나를 고름</td>
+<td>큰/논쟁적 설계는 내부적으로 <code>arena</code></td>
+</tr>
+<tr>
+<td><code>/arena</code></td>
+<td>같은 브리프로 N개 병렬 시도 → 다른 벤더 심판이 루브릭 채점 → 기준안 선택 + 진 것들의 좋은 부분 이식 + 검증</td>
+<td>패널 크기 = 설정 리스트 길이</td>
+</tr>
+<tr>
+<td><code>/swarm</code></td>
+<td>다른 슬라이스/레이스 N개 병렬 → <code>PASS/ISSUES/BLOCKED</code> 집계 보고 1개</td>
+<td><code>arena</code>와 용도 구분</td>
+</tr>
+<tr>
+<td><code>/interrogate</code></td>
+<td>diff와 의도를 적대자들에게 주고 실제로 돌려서 깨보게 함. 재실행으로 증명된 발견만 남기고, 버린 것과 이유를 나열</td>
+<td>리뷰어가 작성자가 아님</td>
+</tr>
+<tr>
+<td><code>/tdd</code></td>
+<td>실패하는 가장 작은 테스트 → 수정 → 재실행. 비싼 테스트면 솔직히 말하고 실행 가능한 대체 확인 사용</td>
+<td></td>
+</tr>
+<tr>
+<td><code>/unslop</code></td>
+<td>글에서 AI 티 제거(이모지·과장·상투구 등)</td>
+<td>답변·PR 본문에도 적용</td>
+</tr>
+<tr>
+<td><code>/deslop</code></td>
+<td>pstack에 없음. <code>cursor-team-kit</code> 플러그인 소속. 없으면 같은 결과를 말로 요청</td>
+<td></td>
+</tr>
+<tr>
+<td><code>/no-comments</code></td>
+<td>리뷰 전에 주석 제거. <code>comment-sicko</code> 서브에이전트가 읽기 전용으로 검토, 남길 것만 남김. "이 제약 때문에 이렇게 했다"는 주장은 타입/테스트/린트로 인코딩 제안</td>
+<td>작성자가 자기 주석을 지키는 것 방지</td>
+</tr>
+<tr>
+<td><code>/create-verification-skill</code></td>
+<td>앱을 사용자처럼 구동·확인하는 프로젝트 로컬 스킬 + 기능 지도 생성, 넘기기 전 1회 자기 증명</td>
+<td>효과가 가장 큰 스킬</td>
+</tr>
+<tr>
+<td><code>/maintain-verification-skill</code></td>
+<td>기능 지도가 앱과 어긋났을 때. 소스 웨이브 + 라이브 1패스, 증명된 교정 PR 최대 1개</td>
+<td></td>
+</tr>
+<tr>
+<td><code>/create-formal-verification-skill</code></td>
+<td>테스트가 못 닿는 속성 1개를 TLA+/Lean/Kani 등으로 증명 + 재검사 스킬 생성. 일부러 깨뜨린 변형에서 실패하는 것까지 보여줌</td>
+<td></td>
+</tr>
+<tr>
+<td><code>/maintain-formal-verification-skill</code></td>
+<td>검증 대상 코드가 바뀐 뒤 모델/하네스/속성 갱신, 실패가 검증 드리프트인지 실제 버그인지 판정</td>
+<td></td>
+</tr>
+<tr>
+<td><code>/statechart</code></td>
+<td>TLA+ 모델/Lean 증명을 mermaid 상태도로 그려, 규칙 위반·미증명 지점과 최단 경로 표시</td>
+<td>비개발자 설득용</td>
+</tr>
+<tr>
+<td><code>/benchmark-checklist</code></td>
+<td>측정한 숫자를 신뢰·보고·행동하기 전에 7개 질문으로 심사(한계, 튜닝, 물리한계, 오류, 재현·중앙값·범위, 종단 영향, 측정 구간 안에서 실제로 일이 일어났나)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>/blast-radius</code></td>
+<td>작아 보이는 변경의 폭발 반경 + "안전한 이유" 하나를 실행으로 증명</td>
+<td></td>
+</tr>
+<tr>
+<td><code>/show-me-your-work</code></td>
+<td>결정 기록을 TSV로 남김(시간/단계/결정/이유/증거 포인터/결과). 기본은 커밋 안 함</td>
+<td>야간 실행의 핵심</td>
+</tr>
+<tr>
+<td><code>/ketchup</code></td>
+<td>마지막 메시지 이후 바뀐 것 + 나를 기다리는 결정 목록(각 항목의 추천·증거·위험)</td>
+<td>읽기 전용</td>
+</tr>
+<tr>
+<td><code>/ketchup-video</code></td>
+<td>위를 짧은 자막 슬라이드 영상으로</td>
+<td></td>
+</tr>
+<tr>
+<td><code>/recall</code></td>
+<td>최근 대화 + 공유 기록에서 현재 상태 브리프 재구성</td>
+<td></td>
+</tr>
+<tr>
+<td><code>/teach</code></td>
+<td><code>how</code>+<code>why</code>를 엮어 도해 중심으로 이해시키기. "이렇게 구현한 이유와 트레이드오프를 설명해 봐"로 에이전트 자기검증 유도</td>
+<td></td>
+</tr>
+<tr>
+<td><code>/in-your-own-words</code></td>
+<td>시작 전에 목표와 문제를 자기 말로 복창</td>
+<td>오독을 1메시지로 교정</td>
+</tr>
+<tr>
+<td><code>/sharpen</code></td>
+<td>보내기 전에 프롬프트를 더 깊게(크게 말고). 전문가라면 했을 일, 원재료, 방법·도구, 외부 검증을 담아 재작성. 작업은 하지 않음</td>
+<td></td>
+</tr>
+<tr>
+<td><code>/reframe</code></td>
+<td>무엇을 만드는지 이름을 못 붙일 때. 8~12개 전문 용어를 임팩트 순으로, 실제 프로젝트 링크와 함께; 인접 분야 차용 + 유추가 깨지는 지점 명시</td>
+<td></td>
+</tr>
+<tr>
+<td><code>/figure-it-out</code></td>
+<td>맞는 플레이북이 없을 때 엄격·감사가능한 플레이북을 설계</td>
+<td>대규모/무인 작업의 기본 경로</td>
+</tr>
+<tr>
+<td><code>/reflect</code></td>
+<td>이번 세션의 교훈을 스킬 수정으로. Accepted/Rejected/Backlog로 분류, 승인 전엔 변경 없음</td>
+<td></td>
+</tr>
+<tr>
+<td><code>/correct</code></td>
+<td>반복되는 실수를 가장 강한 층에서 고침: 아키텍처 → 타입/린트/CI → 테스트 → 문서(마지막). 규칙과 그것을 강제하는 것의 표를 유지</td>
+<td>1.2절 원칙 5</td>
+</tr>
+<tr>
+<td><code>/no-prose</code></td>
+<td>에이전트용 마크다운 비만 제거. 강제 가능한 주장은 코드·타입·린트·테스트로 바꾸고, 남은 산문은 블라인드 ablation 통과분만 유지</td>
+<td></td>
+</tr>
+<tr>
+<td><code>/automate-me</code></td>
+<td>내 최근 대화 기록에서 내 이름의 <code>-mode</code> 스킬 초안 생성(예: <code>flip-mode</code>)</td>
+<td>"결국 목표는 포테토 모드가 아니라 내 모드"</td>
+</tr>
+<tr>
+<td><code>/bro</code></td>
+<td>마지막 메시지를 전문용어 없이 사람 말로 다시</td>
+<td></td>
+</tr>
+<tr>
+<td><code>/technical-writing</code></td>
+<td>문서/RFC/README/PR/커밋 메시지의 계층 표준(Diátaxis + Google 스타일 + STE + Global English)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>/typescript-best-practices</code></td>
+<td>타입 원칙을 문법으로 구체화. 자동 로드 안 됨(직접 호출)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>/make-bot-ui</code></td>
+<td>웹훅으로 Grok Bot을 깨우는 페이지/대시보드(Tailscale 노출 포함)</td>
+<td>Grok 사용자용</td>
+</tr>
+<tr>
+<td><code>/poteto-help</code></td>
+<td>어떤 스킬/플레이북/원칙이 맞는지. 답 + 보낼 프롬프트 + 출처 링크. 작업은 시작하지 않음</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>검증 계열이 6개 안팎</strong>이라는 영상의 표현은 실측으로는 <code>create-</code>/<code>maintain-</code> × (일반/정형) 4개 + <code>benchmark-checklist</code> + <code>blast-radius</code>로 대응됩니다.</p>
+<h2 id="s2-6">2.6 원칙 24개 — 외우지 말고 "조향 어휘"로</h2>
+<p>원칙은 호출하는 것이 아니라 이름으로 조향하는 것입니다. 에이전트는 이미 원칙 인덱스를 읽었으므로, 한 마디로 정확히 방향을 바꿉니다. 그리고 답변에서 어떤 원칙이 어떤 결정을 바꿨는지를 반드시 명시해야 합니다(인용만 하고 결정이 없으면 적용하지 않은 것).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>그룹</th>
+<th>원칙</th>
+<th>규칙</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Core</td>
+<td>laziness-protocol</td>
+<td>삭제 쪽으로 편향. 문제를 푸는 가장 작은 변경</td>
+</tr>
+<tr>
+<td>Core</td>
+<td>foundational-thinking</td>
+<td>로직 전에 핵심 타입·자료구조, 스캐폴드 vs 기능 순서, 동시 액터가 공유하는 것</td>
+</tr>
+<tr>
+<td>Core</td>
+<td>redesign-from-first-principles</td>
+<td>새 요구를 "처음부터 있던 전제"였던 것처럼 재설계</td>
+</tr>
+<tr>
+<td>Core</td>
+<td>attack-the-premise</td>
+<td>같은 전제를 공유한 수정이 2번 이상 같은 게이트에서 실패하면, 전제를 적어 직접 검증</td>
+</tr>
+<tr>
+<td>Core</td>
+<td>subtract-before-you-add</td>
+<td>죽은 무게·중복 검증기·스텁 참조를 먼저 제거</td>
+</tr>
+<tr>
+<td>Core</td>
+<td>minimize-reader-load</td>
+<td>질문-답 사이 계층 수와 독자 머릿속 숨은 상태를 줄임, 1-호출자 래퍼 접기</td>
+</tr>
+<tr>
+<td>Core</td>
+<td>outcome-oriented-execution</td>
+<td>명시적 단계 경계가 있는 재작성·마이그레이션. 목표 아키텍처로 수렴, 임시 호환 상태 보존 금지</td>
+</tr>
+<tr>
+<td>Core</td>
+<td>experience-first</td>
+<td>구현 편의보다 사용자 만족. 거친 기능 여럿보다 다듬은 기능 적게</td>
+</tr>
+<tr>
+<td>Core</td>
+<td>exhaust-the-design-space</td>
+<td>선례 없는 결정엔 경쟁 프로토타입 2~3개</td>
+</tr>
+<tr>
+<td>Core</td>
+<td>build-the-lever</td>
+<td>비자명한 모든 작업에서 도구를 만들어라(codemod·스크립트·생성기·스킬). 도구가 리뷰어가 재실행할 수 있는 산출물</td>
+</tr>
+<tr>
+<td>Architecture</td>
+<td>model-the-domain</td>
+<td>흩어진 조건문 대신 도메인을 구조로(상태기계, 타입 모델, 테이블/레지스트리, 리듀서)</td>
+</tr>
+<tr>
+<td>Architecture</td>
+<td>boundary-discipline</td>
+<td>가드는 시스템 경계(CLI·설정·네트워크·외부 API)에, 내부 타입은 신뢰, 비즈니스 로직은 순수 함수</td>
+</tr>
+<tr>
+<td>Architecture</td>
+<td>type-system-discipline</td>
+<td>불법 상태를 표현 불가능하게, 의미 있는 원시값 브랜딩, 경계에서 외부 데이터 파싱, 변형 소진</td>
+</tr>
+<tr>
+<td>Architecture</td>
+<td>make-operations-idempotent</td>
+<td>부분 실패·재시도에도 같은 최종 상태로 수렴</td>
+</tr>
+<tr>
+<td>Architecture</td>
+<td>migrate-callers-then-delete-legacy-apis</td>
+<td>호출자 마이그레이션과 구 API 삭제를 한 웨이브에</td>
+</tr>
+<tr>
+<td>Architecture</td>
+<td>separate-before-serializing-shared-state</td>
+<td>공유를 먼저 제거. 하나의 공유 writer가 실제 불변식일 때만 직렬화</td>
+</tr>
+<tr>
+<td>Verification</td>
+<td>prove-it-works</td>
+<td>완료 선언 전에 실제 산출물로 검증(프록시·자기보고·"컴파일됨" 금지)</td>
+</tr>
+<tr>
+<td>Verification</td>
+<td>fix-root-causes</td>
+<td>증상을 시스템이 처음 어긋난 지점으로 추적. 가드는 그 상태가 정당할 때만 수정</td>
+</tr>
+<tr>
+<td>Verification</td>
+<td>sequence-verifiable-units</td>
+<td>다단계 작업을 각각 검증 가능한 단위로 쪼개고, 커밋/PR 순서 자체가 리뷰어에게 증명이 되게</td>
+</tr>
+<tr>
+<td>Verification</td>
+<td>test-behavior-not-implementation</td>
+<td>사용자가 관찰 가능한 것만 단언</td>
+</tr>
+<tr>
+<td>Verification</td>
+<td>explain-the-number</td>
+<td>숫자를 신뢰하기 전에 무엇이 한계인지, 다른 걸 측정한 건 아닌지 배제</td>
+</tr>
+<tr>
+<td>Delegation</td>
+<td>guard-the-context-window</td>
+<td>대량은 서브에이전트로, 메인엔 요약만</td>
+</tr>
+<tr>
+<td>Delegation</td>
+<td>never-block-on-the-human</td>
+<td>되돌릴 수 있는 일은 진행하고 결과를 제시. 확인은 되돌릴 수 없는 행동에만</td>
+</tr>
+<tr>
+<td>Meta</td>
+<td>encode-lessons-in-structure</td>
+<td>같은 지시를 두 번째 쓰면 린트·플래그·런타임 체크·스크립트로</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>조향 예시</strong> (가이드 08장)</p>
+<pre><code>use subtract before you add. delete the obsolete adapters first, then design what's left.
+apply prove it works. run the real import flow and show me the written records.
+separate before serializing shared state. give each attempt its own worktree, no locks.
+i said the goal is to repro. i did not ask for a fix yet.
+</code></pre>
+<h2 id="s2-7">2.7 자율 실행: 밤새 돌리기</h2>
+<p>계약(overnight contract)은 목표, 완료 조건, 권한, 탈출구 네 가지이며 길 필요가 없습니다.</p>
+<pre><code>/poteto-mode im going to bed. migrate every caller to the new parser in a fresh worktree off &lt;base&gt;.
+done means zero old callers, all parser fixtures pass, old api deleted.
+keep a decision log. don't ask me before committing.
+/loop until done. if you're truly stuck after a few hours, stop and write up why.
+</code></pre>
+<p>각 줄의 효력: "자고 올게"=세션 오버라이드(묻지 않고 계속) / "done means…"=매 반복이 실행할 수 있는 체크 / "fresh worktree"=충돌 방지 / "don't ask me before committing"=권한 선답 / <code>/loop</code>=Cursor 내장 재기동(플레이북이 이벤트·하트비트로 완료 조건 재확인) / 탈출구=진짜 막혔을 때 이유를 쓰고 멈춤(8시간짜리 목표 재해석보다 낫다).</p>
+<p>루프의 한 사이클: 완료 조건 확인 → 가장 작은 정당한 변경 → 실제 산출물로 검증 → 진전 있으면 커밋, 없으면 폐기 → 결정 로그 1행. 정체는 중단이 아니라 피벗입니다.</p>
+<p>아침 감사: <code>/show-me-your-work</code>로 <code>decisions.tsv</code>(시간/단계/결정/이유/증거/결과)를 봅니다. 요약을 내놓기 전에 다른 모델 계열 리뷰어가 기록과 트랜스크립트를 읽고, 답변 끝에 "Attention" 섹션으로 먼저 볼 것을 나열합니다. 빠른 상태 확인은 <code>/ketchup</code>.</p>
+<p>큐 단위: <code>autopilot-full</code>(PR마다 오너 1명, 코드 준비 head마다 신선한 검증 swarm, 오너는 자기 판정으로 머지 못 함) / <code>autopilot-stack</code>(머지만 제외, 사람이 착지). "4시간동안 작업해"는 완료 조건이 아닙니다.</p>
+<h2 id="s2-8">2.8 한계와 쓰지 말아야 할 상황</h2>
+<p>원저자·가이드·영상이 모두 인정하는 것들입니다.</p>
+<ol>
+<li>단순한 1줄 수정. "완료 버튼 색을 파란색으로"를 <code>/poteto-mode</code>로 돌리면 재현·검증·PR까지 하느라 시간과 토큰이 몇 배 듭니다. 원저자도 "엄격함이 필요할 때 쓰라"고 합니다.</li>
+<li>소규모 단독 프로젝트. pstack은 항상 PR을 여는 흐름이고, 혼자 main에 바로 푸시하는 습관과 충돌합니다. "개인 작업에서는 오히려 방해가 될 수 있다."</li>
+<li>모델이 좋아질수록 효과 감소. 2026-09-23 커밋 제목이 "오퍼스 5.5에 필요 없는 지식 19개 삭제"입니다. 만든 사람이 직접 덜어내고 있고, 가치 중심이 "일하는 법 가르치기"에서 "순서를 강제하고 증거를 요구하기"로 이동 중입니다. <code>[영상]</code></li>
+<li>비용. "한 사례에서 30분 걸린 작업이 pstack으로 1시간 걸렸다. 대신 AI의 거짓말을 잡아냈다." <code>[영상, 개별 사례 — 독립 검증 없음]</code></li>
+<li>강제가 아니라 선언. "검증 없이는 머지 금지" 같은 규칙도 코드로 막힌 게 아니라 문장입니다. 팀에 이미 정해진 방식이 있다면 <code>how</code>, <code>blast-radius</code> 같은 것만 골라 쓰는 편이 낫습니다.</li>
+<li>Cursor 전용 기능 의존. <code>/loop</code>, Custom Mode, Cloud subagent, <code>cursor-team-kit</code>의 <code>/deslop</code>·<code>control-ui</code>·<code>control-cli</code>, Cursor Projects, Automations. 다른 런타임에서는 대체 수단이 필요하거나 없습니다(3.5절).</li>
+<li>계획 스킬 없음. 설계 전 기획 문서를 원하면 다른 도구를 써야 합니다(의도된 설계).</li>
+</ol>
+<hr>
+<h1 id="part-3">3부. 사용자 환경(OpenCode + GitHub Copilot)에 적용하기</h1>
+<h2 id="s3-1">3.1 전제</h2>
+<ul>
+<li>pstack 원본은 Cursor 스킬 형식(Claude Code 도구 이름 <code>Read</code>/<code>Bash</code>/<code>Skill</code>/<code>Agent</code>, Cursor 모델 슬러그, <code>~/.cursor/rules/</code>)으로 쓰여 있습니다. OpenCode·Copilot에서 쓰려면 포팅(런타임 매핑)이 필요합니다.</li>
+<li>사용자 환경은 OpenCode 2 + GitHub Copilot 구독(모델 공급) 조합으로 전제합니다. Copilot 구독으로 OpenCode에 로그인하는 경로는 GitHub이 2026-01-16 공식 지원합니다(<code>/connect</code> → GitHub Copilot → 디바이스 로그인). 출처: <a href="https://github.blog/changelog/2026-01-16-github-copilot-now-supports-opencode/">GitHub Changelog</a>(1차), <a href="https://github.com/marketplace/opencode-copilot">OpenCode × Copilot 마켓플레이스 안내</a>.</li>
+<li>확인 필요: Copilot 플랜(Pro/Pro+/Max)에 따라 접근 가능한 모델과 크레딧이 다릅니다. pstack은 기본 모델을 하드코딩하지 않고, <code>/setup-pstack</code>이 그 세션에서 실제로 열거되는 모델만 시트에 쓰도록 설계돼 있습니다.</li>
+</ul>
+<h2 id="s3-2">3.2 포팅 지형 (2026-12-09 기준, 실측)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>리포지토리</th>
+<th>성격</th>
+<th>규모</th>
+<th>OpenCode</th>
+<th>Copilot</th>
+<th>한 줄 판단</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/cursor/plugins/tree/main/pstack"><code>cursor/plugins/pstack</code></a></td>
+<td>공식 원본(Lauren Tan)</td>
+<td>—</td>
+<td>✗ (Cursor/Claude Code)</td>
+<td>✗</td>
+<td>기준점. 모든 포팅의 upstream</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michael-denyer/pstack-claude"><code>michael-denyer/pstack-claude</code></a></td>
+<td>다중 런타임 포팅 + npx/brew 설치기. Cursor 전용 프리미티브를 각 런타임으로 번역해 설치</td>
+<td>★5,373, fork 522, MIT, 최근 푸시 2026-12-08</td>
+<td>✓ OpenCode 2 네이티브 플러그인</td>
+<td>✓ CLI + 앱</td>
+<td>권장. 문서가 가장 정확하고, 테스트 범위를 스스로 밝힘</td>
+</tr>
+<tr>
+<td><a href="https://github.com/backnotprop/pstack"><code>backnotprop/pstack</code></a></td>
+<td>upstream 미러 + 하네스 중립 문구 수정. <code>skills</code> CLI로 설치</td>
+<td>★6,427, fork 468, MIT</td>
+<td>△ 스킬만(라우팅 없음)</td>
+<td>✗ (claude/codex/pi/antigravity/opencode)</td>
+<td>가장 가벼움. 라우팅·서브에이전트 자동 등록 포기</td>
+</tr>
+<tr>
+<td><a href="https://github.com/kyeshmz/opencode-pstack"><code>kyeshmz/opencode-pstack</code></a></td>
+<td>upstream 6시간 주기 미러 + OpenCode 설치 스크립트(변환 규칙마다 hit-count 검증)</td>
+<td>★1, MIT, <code>.upstream-sha</code> a3f1496</td>
+<td>✓ 스킬·에이전트·슬래시 커맨드 래퍼(자동 라우팅 훅은 없음)</td>
+<td>✗</td>
+<td>OpenCode 전용을 원하고 설치 스크립트를 감사할 수 있을 때. README가 낡음(23개 표기)</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><code>poteto</code> 본인 계정에는 <code>pstack</code> 리포지토리가 없습니다(확인: <code>poteto/pstack</code> 404). 공식 배포처는 <code>cursor/plugins</code>입니다.</p>
+</blockquote>
+<h2 id="s3-3">3.3 OpenCode 2에 설치하기</h2>
+<h3>방법 A (권장): pstack-claude의 네이티브 플러그인</h3>
+<p>요구 사항: OpenCode 2 이상. OpenCode 1은 미지원입니다(<code>README</code>: "OpenCode 1 is unsupported").</p>
+<p><strong>설치 — Git 패키지로 (권장)</strong></p>
+<pre><code class="language-bash">opencode plugin add 'github:michael-denyer/pstack-claude#main'
+opencode plugin check 'github:michael-denyer/pstack-claude#main'
+opencode plugin update 'github:michael-denyer/pstack-claude#main'
+</code></pre>
+<ul>
+<li>커밋 고정(pinned) 참조는 자동 전진하지 않습니다.</li>
+<li>설치 직후 <code>check</code>가 "패키지 플러그인 없음"을 보고하면 서버 로딩을 기다렸다가 다시 확인합니다.</li>
+</ul>
+<p><strong>설치 — 로컬 체크아웃 경로로</strong></p>
+<ol>
+<li>리포지토리를 클론합니다.</li>
+<li><code>~/.config/opencode/opencode.jsonc</code>의 기존 <code>plugins</code> 배열에 <code>plugins/pstack/opencode</code>의 절대 경로를 추가합니다.<ul>
+<li>Windows 예: <code>C:/Users/&lt;name&gt;/pstack-claude/plugins/pstack/opencode</code></li>
+</ul>
+</li>
+<li>OpenCode를 재시작합니다(체크아웃 갱신 후에도 재시작).</li>
+</ol>
+<p><strong>설치기가 하는 일 / 확인할 것</strong></p>
+<ul>
+<li>스킬을 <code>pstack-</code> 접두사 ID로 등록합니다(예: <code>pstack-poteto-mode</code>). 플러그인은 <code>pstack:poteto-agent</code>, <code>pstack:comment-sicko</code> 등 4개 에이전트를 OpenCode 서브에이전트로 등록합니다.</li>
+<li>라우팅은 루트 세션의 매 모델 스텝에서 주입됩니다(컴팩션 이후 포함).</li>
+<li>라우팅이 안 보이면 <code>opencode api get /api/skill</code>로 각 <code>pstack-</code> 경로가 이 플러그인 소속인지 확인합니다. 같은 ID의 충돌 스킬은 먼저 정리합니다.</li>
+<li>라우팅 끄기: 모델 시트의 <code>session hook: off</code>.</li>
+<li>이전에 <code>~/.agents/skills</code>에 pstack 스킬을 링크했다면, 이 체크아웃을 가리키는 링크만 골라 제거한 뒤 플러그인을 씁니다(중복 로드 방지).</li>
+<li>제거: 설정의 경로를 빼고 재시작, 또는 <code>opencode plugin remove</code>(정확한 Git 스펙).</li>
+</ul>
+<p><strong>모델 설정(시트)</strong></p>
+<ul>
+<li>경로: <code>${XDG_CONFIG_HOME:-~/.config}/opencode/pstack-models.md</code></li>
+<li>로드: <code>opencode.jsonc</code>의 <code>instructions</code> 배열에 이 경로를 추가합니다. (훅 설정은 플러그인이 직접 읽음)</li>
+<li>OpenCode의 <code>subagent</code> 도구에는 effort 필드가 없습니다. 그래서 <code>/setup-pstack</code>은 effort 질문을 건너뛰고, 시트에 <code>default effort</code> 줄과 <code>@level</code> 접미사를 쓰지 않습니다. 변형(variant)이 필요하면 모델 ID에 <code>providerID/modelID#variant</code>.</li>
+<li>모델 ID는 <code>models</code> 도구(세션 내)로 조회해서 확인된 것만 기입합니다. <code>inherit-parent</code>/<code>auto</code>는 <code>model</code> 생략입니다.</li>
+</ul>
+<h3>방법 B: 스킬만 (라우팅 없음)</h3>
+<p><strong>B-1. backnotprop 미러</strong></p>
+<pre><code class="language-bash">npx skills add backnotprop/pstack
+</code></pre>
+<p>스킬 목록에서 고르고, 대상 에이전트로 OpenCode를 선택합니다. 장점은 순수 Agent Skills 폴더라 어디든 붙는다는 점입니다. 단점은 자동 라우팅이 없다는 것입니다. 매 작업마다 <code>poteto-mode</code>를 이름으로 불러야 하고, 서브에이전트 타입·모델 매핑은 직접 처리해야 합니다. <code>poteto-mode</code> 없이 개별 스킬만 쓰는 용도로는 충분합니다.</p>
+<p><strong>B-2. kyeshmz OpenCode 전용 설치기</strong> (자동 라우팅은 없지만 <code>/poteto-mode</code>를 슬래시 커맨드로 쓸 수 있게 래퍼를 생성)</p>
+<pre><code class="language-bash">curl -fsSL https://raw.githubusercontent.com/kyeshmz/opencode-pstack/main/bootstrap.sh | bash
+</code></pre>
+<ul>
+<li>요구: Git, Python 3, Bash. 실행한 머신의 경로로 설치됩니다. 재실행 = 업데이트. 교체 파일은 <code>opencode-pstack-backups/</code>에 백업됩니다.</li>
+<li>설치 위치(전역 베이스 <code>${XDG_CONFIG_HOME:-$HOME/.config}/opencode</code>): 스킬 <code>skills/&lt;id&gt;/SKILL.md</code>, 서브에이전트 <code>agents/&lt;id&gt;.md</code>, 슬래시 커맨드 래퍼 <code>commands/&lt;id&gt;.md</code>, 모델 선택 <code>instructions/pstack-models.md</code>, 경로 지침 <code>AGENTS.md</code>.</li>
+<li>중요한 차이: 이 설치기는 "OpenCode V2는 설정의 <code>instructions</code> 배열을 로드하지 않는다"는 전제로, <code>opencode.json(c)</code>를 수정하지 않고 전역 <code>AGENTS.md</code>에 표시 블록을 추가합니다. 방법 A와 모델 시트 로딩 방식이 다르므로, 둘을 섞으면 모델 선택이 안 먹는 것처럼 보일 수 있습니다.</li>
+<li><code>disable-model-invocation: true</code>는 이 경로에서도 유지됩니다(수동 호출 전용).</li>
+<li>기본 모델 시트는 모든 역할이 <code>inherit-parent</code>(부모 모델 상속)로 시작합니다(시트 첫 줄에 <code>budget: inherit parent</code>). 즉 갓 설치하면 멀티 모델 교차 검증이 꺼진 상태이고, <code>/setup-pstack</code>으로 직접 골라야 켜집니다.</li>
+<li>한계(문서 명시): OpenCode에는 Cursor Custom Mode, <code>/loop</code>, 클라우드 에이전트 VM, <code>cursor-team-kit</code>이 없습니다. 백그라운드는 로컬이며 노트북을 닫아도 계속된다고 가정하면 안 됩니다. <code>automations/benny</code>는 등록되지 않습니다.</li>
+</ul>
+<h3>OpenCode의 알려진 실무 함정 (외부 확인)</h3>
+<ul>
+<li>Copilot 공급자에서 모델이 0개로 보이는 알려진 이슈가 있습니다(<code>model_picker_enabled: false</code> 필터). OpenCode 2에서는 <code>auto</code> 모델이 대안으로 제시되었습니다. 증상이 나오면 모델 목록이 비었는지부터 확인합니다. 출처: <a href="https://github.com/anomalyco/opencode/issues/42083">opencode issue #42083</a>(2차/이슈 트래커).</li>
+<li>OpenCode의 서브에이전트는 <code>skill</code> 도구를 거부하도록 되어 있어, 브리프에 <code>poteto-mode/SKILL.md</code>의 절대 경로를 넣어 읽게 합니다(포팅 문서가 명시).</li>
+</ul>
+<h2 id="s3-4">3.4 GitHub Copilot CLI / Copilot 앱에 설치하기</h2>
+<pre><code class="language-bash">copilot plugin marketplace add michael-denyer/pstack-claude
+copilot plugin install pstack@pstack-claude
+</code></pre>
+<ul>
+<li>CLI와 GitHub Copilot 앱이 <code>~/.copilot</code>을 공유합니다. 설치 후 새 세션을 시작합니다.</li>
+<li>로컬 체크아웃을 시험하려면 그 절대 경로를 <code>copilot plugin marketplace add</code>에 넘깁니다.</li>
+<li>모델 기본값이 없습니다. Copilot은 플랜·정책에 따라 접근 모델이 달라서 pstack이 기본 모델을 넣지 않습니다. 역할 모델이 필요한 첫 스킬이 자동으로 <code>setup-pstack</code>을 실행하고, <code>ask_user</code>로 티어·패널 슬롯마다 한 질문씩(모델 목록은 <code>task</code> 도구의 <code>model</code> enum에서, 벤더별 그룹, 추천 모델 없음) 물은 뒤 <code>${COPILOT_HOME:-~/.copilot}/pstack-models.md</code>에 씁니다.</li>
+<li>모델 시트는 워크스페이스 밖이라 직접 읽으면 경로 권한을 묻습니다. SessionStart 훅이 시트를 검사해 역할 줄을 세션 컨텍스트에 주입하므로, 시트를 직접 <code>view</code>하지 말라는 것이 문서 지침입니다.</li>
+<li>스킬 호출: 에이전트는 bare name으로 로드(<code>skill</code> 도구에 <code>poteto-mode</code>), 사용자는 CLI 프롬프트에 <code>/pstack:&lt;skill&gt;</code>. CLI 1.0.89에서는 bare <code>/&lt;skill&gt;</code>이 "unknown command"로 실패합니다.</li>
+<li>에이전트는 접두사를 유지합니다: <code>pstack:poteto-agent</code>, <code>pstack:comment-sicko</code>. VS Code 에이전트 창은 이 타입을 거부하므로 <code>general-purpose</code>로 보내고 프롬프트에서 지침 파일을 읽게 해야 합니다.</li>
+</ul>
+<p><strong>검증 범위(공식 문서 그대로)</strong></p>
+<ul>
+<li>설치·라우팅·에이전트 디스패치·최초 설정은 CLI에서 스모크 테스트되었습니다. 테스트된 CLI 버전은 1.0.87 ~ 1.0.92입니다.</li>
+<li>Copilot 앱은 2026-09-25 수동 점검에서 라우팅·최초 설정·에이전트 디스패치·<code>session hook: off</code>·앱 전용 도구가 통과했습니다.</li>
+<li><code>tests/copilot-smoke.sh</code>는 임시 <code>COPILOT_HOME</code>에 설치해 위 항목들을 <code>events.jsonl</code>로 확인하며, 프리미엄 요청 약 20개를 소모하고 CI에서는 돌지 않습니다.</li>
+</ul>
+<p><strong>알려진 결함·제약 (전부 공식 문서 기재)</strong></p>
+<ol>
+<li><code>copilot -p</code> 이슈(1.0.92): CLI가 캐시한 실험 배정에서 computer use가 켜지면 <code>-p</code>(비대화형) 세션은 플러그인 스킬을 하나도 로드하지 않고 <code>skill</code> 호출이 "Skill not found"를 반환합니다. 대화형 세션·훅·에이전트는 영향이 없습니다.</li>
+<li>세션 시작 컨텍스트 병합(1.0.87~1.0.92): 여러 플러그인의 SessionStart 컨텍스트가 합쳐집니다(과거엔 마지막 것만 남았다는 이슈 <a href="https://github.com/github/copilot-cli/issues/3589">copilot-cli#3589</a>). 향후 버전이 병합을 없애면 <code>~/.copilot/copilot-instructions.md</code>에 상시 지침을 넣는 대안을 씁니다(<code>setup-pstack</code>이 제안).</li>
+<li>Windows PowerShell 훅: 각 훅의 <code>powershell</code> 문자열이 <code>command</code> 대신 실행됩니다.<ul>
+<li>SessionStart는 PowerShell 어댑터가 시트를 검사해 라우팅 지침을 넣습니다(정상 동작).</li>
+<li>PreToolUse는 아무 결정 없이 exit 0 → ① 플러그인 내부 파일 읽기에 경로 접근 권한 요청이 뜸 ② 등록 스크립트도 일반 권한 흐름 ③ <code>task</code> 모델 검증(시트에 없는 모델 거부)이 작동하지 않음.</li>
+<li>어댑터는 <code>-ExecutionPolicy Bypass</code>로 실행되지만, 그룹 정책이 실행 정책을 강제하는 머신에서는 훅이 실패하고 지침이 로드되지 않습니다. 되돌릴 수 없는 정책 변경이므로 사용자 판단이 필요합니다.</li>
+</ul>
+</li>
+<li>플러그인 파일 접근: Copilot은 워크스페이스와 임시폴더로 파일 접근을 제한합니다. POSIX에서는 PreToolUse 훅이 플러그인 내부 <code>view</code>와 등록 스크립트 실행을 승인하지만, 훅이 없는 설치(스킬만 설치, 훅 비활성)에서는 <code>--add-dir &lt;플러그인 경로&gt;</code> 또는 세션 내 <code>/add-dir</code>이 필요합니다. GitHub 마켓 설치 경로는 <code>${COPILOT_HOME:-~/.copilot}/installed-plugins/&lt;marketplace&gt;/pstack</code>.</li>
+<li>스킬 목록 잘림: Copilot은 큰 플러그인의 스킬을 프롬프트에 일부만 나열합니다(문자 예산으로 알파벳 꼬리 잘림). 목록에 없어도 이름으로 로드됩니다.</li>
+<li>모델 enum 제약: <code>setup-pstack</code>은 <code>task</code> 도구의 <code>model</code> enum에 실제로 보인 ID만 씁니다. 시트가 유효한 동안 PreToolUse 훅은 <code>pstack:*</code> 에이전트에 대해 시트에 없는 모델을 거부하고 저장된 ID를 이유에 나열합니다. 다른 모델로 재시도하지 마십시오.</li>
+<li>부모 모델 하한: 패널을 지휘하는 부모 세션은 최소 <code>gpt-5.4-mini</code> 또는 Sonnet급 이상을 권장합니다. "Haiku급에서는 스모크 실행의 절반에서 사용자가 고르지 않은 모델이 선택되었다."</li>
+</ol>
+<figure id="fig-5">
+<div class="fig-scroll">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 450" role="img" aria-label="pstack-models.md 모델 시트와 OpenCode·Copilot 런타임 매핑">
+  <style>
+    .dg text{font-family:"Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+    .dg .box{fill:#fff;stroke:#c9c4b8;stroke-width:1}
+    .dg .t{font-size:12.5px;fill:#1b1c1e}
+    .dg .tb{font-size:13px;font-weight:600;fill:#1b1c1e}
+    .dg .ts{font-size:10.5px;fill:#5d6065}
+    .dg .tm{font-size:11.5px;fill:#2a2c2f}
+    .dg .acc{fill:#9a3412}
+    .dg .line{fill:none;stroke:#8e8a80;stroke-width:1.2}
+    .dg .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;fill:#2a2c2f}
+  </style>
+  <defs>
+    <marker id="f5a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8e8a80"/>
+    </marker>
+  </defs>
+  <g class="dg">
+    <rect class="box" x="20" y="40" width="280" height="250"/>
+    <text class="mono" x="40" y="66" font-weight="600">pstack-models.md</text>
+    <path class="line" d="M40,78 H280" stroke="#e4dfd4"/>
+    <text class="mono" x="40" y="104">feature, refactoring: sonnet</text>
+    <text class="mono" x="40" y="128">bug-fix: opus</text>
+    <text class="mono" x="40" y="152">judgment and prose: opus</text>
+    <text class="mono" x="40" y="176">arena runners: opus, fable, gemini</text>
+    <text class="mono" x="40" y="200">swarm workers: opus</text>
+    <text class="mono" x="40" y="224">default effort: session</text>
+    <text class="mono" x="40" y="248">session hook: on</text>
+    <text class="ts" x="40" y="276">재실행은 시트를 통째로 덮어쓴다</text>
+
+    <path class="line" d="M300,104 H340" marker-end="url(#f5a)"/>
+    <path class="line" d="M300,240 H340" marker-end="url(#f5a)"/>
+
+    <rect class="box" x="340" y="40" width="270" height="130"/>
+    <text class="tb" x="360" y="66">OpenCode 2</text>
+    <text class="tm" x="360" y="92">pstack-&lt;name&gt; 스킬 ID</text>
+    <text class="tm" x="360" y="112">subagent — effort 필드 없음</text>
+    <text class="tm" x="360" y="132">패널 미지정 → 상속,</text>
+    <text class="tm" x="360" y="150">다양성 미확립을 보고</text>
+
+    <rect class="box" x="340" y="190" width="270" height="120"/>
+    <text class="tb" x="360" y="216">GitHub Copilot CLI · 앱</text>
+    <text class="tm" x="360" y="240">bare name 스킬</text>
+    <text class="tm" x="360" y="258">task.model + reasoning_effort</text>
+    <text class="tm" x="360" y="276">벤더 다른 모델로 채우도록 강제</text>
+    <text class="tm" x="360" y="294">시트는 SessionStart 훅이 주입</text>
+
+    <rect class="box" x="640" y="40" width="280" height="200"/>
+    <text class="tb" x="660" y="66">시트 규칙</text>
+    <text class="tm" x="660" y="92">리스트 1항목 = 서브에이전트 1개</text>
+    <text class="tm" x="660" y="116">effort는 @xhigh처럼 붙인다</text>
+    <text class="tm" x="660" y="140">inherit-parent / auto = 모델 생략</text>
+    <text class="tm" x="660" y="164">줄 삭제 = 스킬 기본값</text>
+    <text class="tm" x="660" y="188">재실행 = 멱등 덮어쓰기</text>
+    <text class="tm" x="660" y="212">session hook: off = 라우팅 끔</text>
+
+    <rect class="box" x="20" y="330" width="440" height="110"/>
+    <text class="tb" x="40" y="356">OpenCode — 상속이 기본</text>
+    <text class="ts" x="40" y="382">명시하지 않으면 부모 모델을 쓴다</text>
+    <text class="ts" x="40" y="404">교차 검증은 /setup-pstack에서 직접 지정</text>
+    <text class="ts" x="40" y="426">아니면 판정에 다양성 축소를 명시</text>
+
+    <rect class="box" x="480" y="330" width="440" height="110"/>
+    <text class="tb" x="500" y="356">Copilot — 벤더 다양성 강제</text>
+    <text class="ts" x="500" y="382">model enum에서 벤더별로 고른다</text>
+    <text class="ts" x="500" y="404">한 벤더만 닿으면 effort를 달리한다</text>
+    <text class="ts" x="500" y="426">그리고 판정에 축소를 명시한다</text>
+  </g>
+</svg>
+</div>
+<figcaption><span class="fig-no">그림 5</span><strong>모델 시트와 런타임 매핑</strong> — pstack-models.md가 역할을 모델로 매핑한다. 같은 시트를 읽는 방식은 런타임마다 다르다.</figcaption>
+</figure>
+
+<h2 id="s3-5">3.5 런타임별 차이 — 무엇이 되고 무엇이 안 되나</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>pstack이 쓰는 것</th>
+<th>OpenCode 2</th>
+<th>GitHub Copilot (CLI/앱)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>스킬 호출</td>
+<td><code>skill</code> 도구, ID는 <code>pstack-&lt;name&gt;</code></td>
+<td><code>skill</code> 도구, bare name (<code>poteto-mode</code>)</td>
+</tr>
+<tr>
+<td>서브에이전트</td>
+<td><code>subagent</code>(<code>agent</code>, <code>description</code>, <code>prompt</code>), <code>pstack:poteto-agent</code> 그대로</td>
+<td><code>task</code>(<code>agent_type</code>, <code>model</code>, <code>mode</code>, <code>name</code>, <code>prompt</code>). VS Code는 <code>general-purpose</code> 우회</td>
+</tr>
+<tr>
+<td>병렬 N개</td>
+<td>N개 <code>subagent</code> 호출</td>
+<td>한 응답에 N개 <code>task</code> 호출</td>
+</tr>
+<tr>
+<td>백그라운드</td>
+<td><code>subagent</code>의 <code>background: true</code> + <code>sessionID</code></td>
+<td><code>mode: "background"</code> + <code>read_agent</code>/<code>write_agent</code>/<code>list_agents</code></td>
+</tr>
+<tr>
+<td>되돌릴 수 있는/없는 작업 구분</td>
+<td>동일</td>
+<td>동일</td>
+</tr>
+<tr>
+<td>할 일 목록</td>
+<td><code>todowrite</code>(전체 목록)</td>
+<td>세션 DB의 <code>todos</code> 테이블(<code>sql</code> 도구)</td>
+</tr>
+<tr>
+<td>사람에게 선택지 질문</td>
+<td><code>question</code> 도구</td>
+<td><code>ask_user</code>(단일 선택만, UI가 자유 입력 추가)</td>
+</tr>
+<tr>
+<td>모델 지정</td>
+<td><code>providerID/modelID</code> 또는 <code>#variant</code>. effort 필드 없음</td>
+<td><code>task</code>의 <code>model</code> + <code>reasoning_effort</code>(시트의 <code>@level</code> 또는 <code>default effort</code>)</td>
+</tr>
+<tr>
+<td>다중 벤더 교차 검증</td>
+<td>"사용자가 그 모델들을 명시적으로 요청했을 때만 다른 프로바이더 사용. 아니면 상속하고 모델 다양성이 확립되지 않았음을 보고"</td>
+<td>"패널은 <code>task</code>의 model 목록에서 벤더가 다른 모델로 채울 것. 한 벤더만 닿으면 effort를 달리하고 판정에 다양성 축소를 명시"</td>
+</tr>
+<tr>
+<td>루프/자동 재기동</td>
+<td><code>schedule_create</code> 없음(2.4.4). 실험적 <code>automation_create</code>는 로컬 세션에서 서버가 살아 있는 동안만 자가 기동 가능</td>
+<td>CLI: <code>loop</code> 스킬 없음 → 매 턴 직접 재실행 또는 사용자 재호출. 앱: <code>save_session_automation</code></td>
+</tr>
+<tr>
+<td>격리 작업(워커)</td>
+<td>별도 워크트리 직접 생성 (<code>isolation: "worktree"</code> 동등물 없음)</td>
+<td>CLI: <code>git worktree add</code> 후 <code>task</code>. 앱: <code>create_session</code>이 워커별 워크트리 세션</td>
+</tr>
+<tr>
+<td>PR 감시(<code>watch-pr</code>)</td>
+<td>가능(bun + gh/origin)</td>
+<td>가능(등록 스크립트로 실행)</td>
+</tr>
+<tr>
+<td>스택 PR</td>
+<td>직접</td>
+<td>CLI: <code>gh</code>/<code>origin</code> 레이어당 워크트리. 앱: <code>pr-stack</code> 스킬</td>
+</tr>
+<tr>
+<td>트랜스크립트 기반 스킬(<code>reflect</code>, <code>recall</code>, <code>show-me-your-work</code>)</td>
+<td><code>opencode session list/export</code>로 우회(파이프 대신 파일 리다이렉트)</td>
+<td><code>${COPILOT_HOME}/session-state/&lt;id&gt;/events.jsonl</code></td>
+</tr>
+<tr>
+<td>검증 스킬 생성 위치</td>
+<td><code>&lt;repo&gt;/.opencode/skills/</code></td>
+<td><code>&lt;repo&gt;/.github/skills/</code></td>
+</tr>
+<tr>
+<td>지침 파일</td>
+<td><code>AGENTS.md</code></td>
+<td><code>AGENTS.md</code>, <code>.github/copilot-instructions.md</code>, <code>~/.copilot/copilot-instructions.md</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>정리하면, OpenCode는 모델·effort를 섬세하게 지정하는 능력이 약하고(변형 ID로만), Copilot은 모델·effort·앱 도구가 가장 풍부하지만 Windows 훅과 <code>-p</code> 결함이 있습니다. 두 환경 모두 Cursor의 <code>/loop</code>·Custom Mode·클라우드 에이전트는 없습니다.</p>
+<h2 id="s3-6">3.6 실질적 효과 분석</h2>
+<h3>(1) 검증 루프 — 가장 확실한 효과</h3>
+<ul>
+<li>pstack의 효과는 대부분 에이전트가 자기 결과를 볼 수 있게 만드는 데서 나옵니다. 원저자: "검증 없이는 에이전트가 자기 작업의 결과를 볼 방법이 없으니 반복(loop)할 수가 없다." <code>[1차 인터뷰]</code></li>
+<li>따라서 <code>/create-verification-skill</code> 하나만 도입해도 OpenCode/Copilot에서 효과가 납니다. 이 스킬은 런타임 중립적입니다(브라우저/CDP, PTY, HTTP 등 프로젝트에 맞는 하네스를 스스로 고름). Copilot에서는 출력 위치만 <code>.github/skills/</code>로 달라집니다.</li>
+<li>기대 효과(근거 수준): "빌드 성공했습니다"에서 멈추던 에이전트가 실제 화면·값·스크린샷을 붙여 보고하게 되어, 사람이 매번 수동 확인하던 병목이 줄어듭니다. <code>[1차 문서 + 영상]</code></li>
+<li>기대 효과(미검증): slop 코드 감소율, PR당 결함률 같은 정량 효과는 공개된 측정치가 없습니다. 원저자조차 "이 방법이 성능을 얼마나 올렸다"는 수치를 제시하지 않고, 3자 해설도 "방법론이지 벤치마크 주장이 아니다"라고 못박습니다. <code>[2차]</code> 사내 도입 시에는 자체 A/B(같은 작업 2회, pstack 유/무)로 확인하는 편이 정직합니다. Eval 플레이북이 정확히 그 도구입니다(블라인드 3-arm).</li>
+</ul>
+<h3>(2) Copilot의 멀티 벤더 접근성 × arena/interrogate — 조건부 성립</h3>
+<ul>
+<li><code>arena</code>(같은 브리프 N개 시도 + 다른 벤더 심판)와 <code>interrogate</code>(다른 모델이 실제로 돌려 깨보기)는 벤더가 다른 모델이 있어야 의미가 있습니다.</li>
+<li>Copilot 구독은 한 계정에서 여러 벤더 모델을 노출합니다. 공식 가격표에 OpenAI(GPT-5.3-Codex, GPT-6 계열 등), Anthropic(Opus 4.8/5.5, Sonnet 4.6, Haiku 4.5), Gemini 4 / Gemini 3.8, Grok 4.5 / 4.6 / 4.7이 함께 실려 있습니다(2026-12-09 확인). 따라서 이론적으로는 교차 검증이 가능합니다. Copilot 매핑 문서도 "패널은 Claude/GPT/Gemini/Grok 등 벤더가 다른 모델로 채우라"고 안내합니다.</li>
+<li>그러나 OpenCode 경로에서는 자동으로 그렇게 하지 않습니다. OpenCode 매핑은 "사용자가 그 모델들을 명시하지 않으면 상속하고, 다양성이 확립되지 않았다고 보고"합니다. OpenCode + Copilot 사용자가 진짜 교차 검증을 얻으려면 <code>/setup-pstack</code>에서 패널에 서로 다른 프로바이더 모델을 직접 지정해야 합니다(예: <code>arena runners: github-copilot/claude-opus-…, github-copilot/gpt-…</code>).</li>
+<li>Copilot CLI/앱 경로는 이 부분이 더 낫습니다. <code>task</code> 도구의 model enum에서 벤더별로 고르게 하고, 한 벤더만 닿으면 effort로 다양화하고 판정에 축소를 명시하도록 강제합니다.</li>
+<li>결론: "Copilot 요금제 하나로 여러 회사 모델에게 서로의 코드를 검토하게 한다"는 목표는 CLI/앱 경로에서 가장 잘 성립하고, OpenCode 경로에서는 수동 설정이 필요합니다.</li>
+</ul>
+<figure id="fig-6">
+<div class="fig-scroll">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 410" role="img" aria-label="arena와 swarm의 병렬 처리 및 교차 검증 구조">
+  <style>
+    .dg text{font-family:"Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+    .dg .box{fill:#fff;stroke:#c9c4b8;stroke-width:1}
+    .dg .t{font-size:12px;fill:#1b1c1e}
+    .dg .tb{font-size:12.5px;font-weight:600;fill:#1b1c1e}
+    .dg .tm{font-size:11.5px;fill:#2a2c2f}
+    .dg .ts{font-size:10.5px;fill:#5d6065}
+    .dg .acc{fill:#9a3412}
+    .dg .line{fill:none;stroke:#8e8a80;stroke-width:1.2}
+  </style>
+  <defs>
+    <marker id="f6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8e8a80"/>
+    </marker>
+  </defs>
+  <g class="dg">
+    <rect x="0.5" y="0.5" width="939" height="212" fill="none" stroke="#ddd8cd"/>
+    <text class="tb" x="24" y="30">arena — 같은 브리프, 다른 벤더 심판</text>
+
+    <rect class="box" x="24" y="44" width="140" height="100"/>
+    <text class="tm" x="94" y="88" text-anchor="middle">같은 브리프</text>
+    <text class="ts" x="94" y="108" text-anchor="middle">N개 병렬 시도</text>
+
+    <rect class="box" x="200" y="44" width="220" height="30"/>
+    <text class="tm" x="310" y="64" text-anchor="middle">Claude Opus</text>
+    <rect class="box" x="200" y="84" width="220" height="30"/>
+    <text class="tm" x="310" y="104" text-anchor="middle">GPT-5.3-Codex</text>
+    <rect class="box" x="200" y="124" width="220" height="30"/>
+    <text class="tm" x="310" y="144" text-anchor="middle">Gemini 4</text>
+
+    <path class="line" d="M164,94 L200,59" marker-end="url(#f6a)"/>
+    <path class="line" d="M164,94 L200,99" marker-end="url(#f6a)"/>
+    <path class="line" d="M164,94 L200,139" marker-end="url(#f6a)"/>
+
+    <rect class="box" x="470" y="67" width="200" height="54"/>
+    <text class="tm" x="570" y="90" text-anchor="middle">다른 벤더 심판</text>
+    <text class="ts" x="570" y="108" text-anchor="middle">루브릭 채점</text>
+
+    <path class="line" d="M420,59 L470,86" marker-end="url(#f6a)"/>
+    <path class="line" d="M420,99 H470" marker-end="url(#f6a)"/>
+    <path class="line" d="M420,139 L470,102" marker-end="url(#f6a)"/>
+
+    <rect class="box" x="710" y="44" width="200" height="100"/>
+    <text class="tm" x="730" y="70">기준안 선택</text>
+    <text class="tm" x="730" y="92">좋은 부분 이식</text>
+    <text class="tm" x="730" y="114">+ 검증</text>
+    <path class="line" d="M670,94 H710" marker-end="url(#f6a)"/>
+
+    <text class="ts" x="24" y="192">OpenCode는 명시하지 않으면 상속하고 "다양성 미확립"을 보고한다. Copilot은 enum에서 벤더별 선택을 강제한다.</text>
+
+    <rect x="0.5" y="222.5" width="939" height="177" fill="none" stroke="#ddd8cd"/>
+    <text class="tb" x="24" y="252">swarm — 다른 슬라이스, 병렬 처리 후 집계</text>
+
+    <rect class="box" x="24" y="266" width="140" height="116"/>
+    <text class="tm" x="94" y="316" text-anchor="middle">슬라이스 N개</text>
+    <text class="ts" x="94" y="336" text-anchor="middle">서로 다른 작업</text>
+
+    <rect class="box" x="200" y="266" width="250" height="26"/>
+    <text class="tm" x="216" y="284">worker 1</text>
+    <rect class="box" x="200" y="298" width="250" height="26"/>
+    <text class="tm" x="216" y="316">worker 2</text>
+    <rect class="box" x="200" y="330" width="250" height="26"/>
+    <text class="tm" x="216" y="348">worker 3</text>
+    <rect class="box" x="200" y="362" width="250" height="26"/>
+    <text class="tm" x="216" y="380">worker 4</text>
+
+    <path class="line" d="M164,324 L200,279" marker-end="url(#f6a)"/>
+    <path class="line" d="M164,324 L200,311" marker-end="url(#f6a)"/>
+    <path class="line" d="M164,324 L200,343" marker-end="url(#f6a)"/>
+    <path class="line" d="M164,324 L200,375" marker-end="url(#f6a)"/>
+
+    <rect class="box" x="520" y="288" width="200" height="64"/>
+    <text class="tm" x="540" y="312">집계 보고 1개</text>
+    <text class="ts" x="540" y="332">PASS · ISSUES · BLOCKED</text>
+
+    <path class="line" d="M450,279 L520,308" marker-end="url(#f6a)"/>
+    <path class="line" d="M450,311 H520" marker-end="url(#f6a)"/>
+    <path class="line" d="M450,343 H520" marker-end="url(#f6a)"/>
+    <path class="line" d="M450,375 L520,332" marker-end="url(#f6a)"/>
+  </g>
+</svg>
+</div>
+<figcaption><span class="fig-no">그림 6</span><strong>arena와 swarm의 교차 검증</strong> — arena는 같은 문제의 여러 해법을 다른 벤더가 채점하고, swarm은 다른 작업을 병렬 처리해 하나의 보고로 모은다.</figcaption>
+</figure>
+
+<h3>(3) 토큰·시간 비용</h3>
+<ul>
+<li>pstack은 구조적으로 더 비쌉니다. 서브에이전트 다수 + 검증 패스 + 패널(항목당 1 에이전트) + 재시도가 붙기 때문입니다.</li>
+<li>Copilot은 2026-06-01부터 사용량 기반(AI 크레딧, 1크레딧=$0.01)입니다. 모델별 토큰 단가가 공개돼 있습니다(1M 토큰당): Claude Opus 5.5 입력 $4 / 출력 $20, GPT-5.3-Codex $1.75 / $14, Claude Opus 4.8 $5 / $25 등. 플랜 포함 크레딧: Pro $15/월, Pro+ $70/월, Max $100/월(플랜 페이지 기준). 출처: <a href="https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing">GitHub Docs — Models and pricing</a>, <a href="https://github.com/features/copilot/plans">Copilot 플랜</a>(1차).</li>
+</ul>
+<p>거친 추정 <code>[추정, 토큰 가정에 따라 2~5배 변동]</code> — Opus 5.5 단가 기준:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>실행 유형</th>
+<th>구성(가정)</th>
+<th>대략 비용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>가벼운 단발 스킬(<code>/how</code>, <code>/why</code>)</td>
+<td>서브에이전트 1 × (40k in / 8k out)</td>
+<td>약 $0.32</td>
+</tr>
+<tr>
+<td><code>bug fix</code> 플레이북 1회</td>
+<td>메인(120k/15k) + 서브에이전트 4 × (40k/8k)</td>
+<td>약 $2.1</td>
+</tr>
+<tr>
+<td><code>arena</code> 3후보 + 심판</td>
+<td>4 × (40k/8k) + 코디네이터</td>
+<td>약 $2.0 ~ $2.6</td>
+</tr>
+<tr>
+<td><code>interrogate</code> 4인 패널</td>
+<td>4 × (40k/4k)</td>
+<td>약 $1.7</td>
+</tr>
+<tr>
+<td><code>autopilot-full</code> 큐 3건</td>
+<td>위 bug fix급 × 3 + 검증 swarm</td>
+<td>약 $8 ~ $12</td>
+</tr>
+</tbody>
+</table></div>
+<p>→ Pro 플랜($15/월 크레딧)이면 <code>poteto-mode</code> 풀코스 6~7회, 또는 autopilot 1~2밤이면 소진될 수 있습니다. Pro+($70)면 30회 남짓입니다. 싼 모델을 코드 역할에 배치하면 크게 줄어듭니다(예: GPT-5.3-Codex $1.75/$14 → 약 1/3). <code>/setup-pstack</code>의 reasoning budget(<code>small</code>/<code>medium</code>/<code>large</code>) 선택만으로도 역할별 토큰이 줄어듭니다.</p>
+<p>시간 비용: 검증·재현 패스가 늘어나므로 작업 시간은 1.3~2배가 흔합니다. 영상의 "30분 → 1시간" 사례와 방향이 일치하지만 그 수치는 개별 사례입니다. <code>[영상]</code></p>
+<figure id="fig-7">
+<div class="fig-scroll">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 330" role="img" aria-label="실행 유형별 대략적 토큰 비용 비교">
+  <style>
+    .dg text{font-family:"Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+    .dg .t{font-size:12px;fill:#1b1c1e}
+    .dg .ts{font-size:10.5px;fill:#5d6065}
+    .dg .val{font-size:11px;fill:#2a2c2f}
+    .dg .bar{fill:#9a3412}
+    .dg .bar2{fill:#c98a72}
+    .dg .axis{stroke:#8e8a80;stroke-width:1}
+    .dg .grid{stroke:#e4dfd4;stroke-width:1}
+  </style>
+  <g class="dg">
+    <path class="grid" d="M350,30 V262 M470,30 V262 M590,30 V262"/>
+    <path class="axis" d="M230,262 H710"/>
+
+    <text class="t" x="20" y="56">가벼운 단발 스킬</text>
+    <rect class="bar" x="230" y="40" width="14" height="22"/>
+    <text class="val" x="252" y="56">약 $0.32</text>
+
+    <text class="t" x="20" y="101">bug fix 1회</text>
+    <rect class="bar" x="230" y="85" width="84" height="22"/>
+    <text class="val" x="322" y="101">약 $2.1</text>
+
+    <text class="t" x="20" y="146">arena 3후보 + 심판</text>
+    <rect class="bar" x="230" y="130" width="80" height="22"/>
+    <rect class="bar2" x="310" y="130" width="24" height="22"/>
+    <text class="val" x="342" y="146">$2.0 ~ 2.6</text>
+
+    <text class="t" x="20" y="191">interrogate 4인</text>
+    <rect class="bar" x="230" y="175" width="68" height="22"/>
+    <text class="val" x="306" y="191">약 $1.7</text>
+
+    <text class="t" x="20" y="236">autopilot-full 큐 3건</text>
+    <rect class="bar" x="230" y="220" width="320" height="22"/>
+    <rect class="bar2" x="550" y="220" width="160" height="22"/>
+    <text class="val" x="718" y="236">$8 ~ 12</text>
+
+    <text class="ts" x="230" y="280" text-anchor="middle">$0</text>
+    <text class="ts" x="350" y="280" text-anchor="middle">$3</text>
+    <text class="ts" x="470" y="280" text-anchor="middle">$6</text>
+    <text class="ts" x="590" y="280" text-anchor="middle">$9</text>
+    <text class="ts" x="710" y="280" text-anchor="middle">$12</text>
+
+    <text class="ts" x="20" y="312">Claude Opus 5.5 (입력 $4 / 출력 $20 per 1M 토큰) 기준. 토큰 가정에 따라 2~5배 변동한다.</text>
+  </g>
+</svg>
+</div>
+<figcaption><span class="fig-no">그림 7</span><strong>실행 유형별 대략 비용</strong> — 공식 문서의 추정치를 같은 축에 놓았다. 토큰 가정에 따라 2~5배 변동한다.</figcaption>
+</figure>
+
+<h3>(4) 사용자가 얻지 못하는 것</h3>
+<ul>
+<li><code>/loop</code> 기반 장시간 자율 루프(OpenCode: 자동 기동 수단 제한적 / Copilot CLI: 없음).</li>
+<li>Cursor Custom Mode(세션 내내 라우터 유지). 대신 Copilot은 SessionStart 훅이 매 세션 지침을 넣고, OpenCode는 매 모델 스텝 주입이라 유사 효과가 있습니다.</li>
+<li><code>/deslop</code>, <code>control-ui</code>, <code>control-cli</code>(cursor-team-kit), <code>bugbot</code>, Cursor Projects/Automations.</li>
+<li>어느 경로에서도 실제 모델 준수(compliance)는 미검증입니다(포팅 문서가 반복해서 밝히는 한계). 즉 "플레이북대로 행동하는가"는 본인이 관찰해야 합니다.</li>
+</ul>
+<h2 id="s3-7">3.7 현실적 도입 전략 (권장 순서)</h2>
+<p>실패해도 손실이 작은 순서로 진행합니다.</p>
+<figure id="fig-8">
+<div class="fig-scroll">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 700" role="img" aria-label="pstack 도입 판단 플로차트">
+  <style>
+    .dg text{font-family:"Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+    .dg .box{fill:#fff;stroke:#c9c4b8;stroke-width:1}
+    .dg .alt{fill:#f6f3ec;stroke:#c9c4b8;stroke-width:1}
+    .dg .dark{fill:#1c1d1f;stroke:none}
+    .dg .t{font-size:12.5px;fill:#1b1c1e}
+    .dg .tb{font-size:12.5px;font-weight:600;fill:#1b1c1e}
+    .dg .ts{font-size:10.5px;fill:#5d6065}
+    .dg .lbl{font-size:10.5px;fill:#9a3412}
+    .dg .line{fill:none;stroke:#8e8a80;stroke-width:1.2}
+    .dg .axis{stroke:#8e8a80;stroke-width:1}
+  </style>
+  <defs>
+    <marker id="f8a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8e8a80"/>
+    </marker>
+  </defs>
+  <g class="dg">
+    <path class="axis" d="M60,690 V80" marker-end="url(#f8a)"/>
+    <text class="ts" x="48" y="385" transform="rotate(-90 48 385)" text-anchor="middle">비용 · 시간 · 토큰 증가</text>
+
+    <rect class="box" x="300" y="14" width="220" height="40"/>
+    <text class="t" x="410" y="39" text-anchor="middle">요청</text>
+    <path class="line" d="M410,54 V72" marker-end="url(#f8a)"/>
+
+    <rect class="box" x="280" y="72" width="260" height="54"/>
+    <text class="tb" x="410" y="94" text-anchor="middle">1줄 · 자명한 수정인가?</text>
+    <text class="ts" x="410" y="112" text-anchor="middle">재현·검증이 의미 없는 변경</text>
+    <path class="line" d="M540,99 H590" marker-end="url(#f8a)"/>
+    <text class="lbl" x="565" y="92" text-anchor="middle">예</text>
+    <rect class="alt" x="590" y="72" width="210" height="54"/>
+    <text class="t" x="695" y="94" text-anchor="middle">직접 수정</text>
+    <text class="ts" x="695" y="112" text-anchor="middle">일반 프롬프트</text>
+
+    <path class="line" d="M410,126 V152" marker-end="url(#f8a)"/>
+    <text class="lbl" x="418" y="143">아니오</text>
+
+    <rect class="box" x="280" y="152" width="260" height="64"/>
+    <text class="tb" x="410" y="176" text-anchor="middle">실제 동작을 확인할 수 있나?</text>
+    <text class="ts" x="410" y="194" text-anchor="middle">앱 실행 · 테스트 · 계측</text>
+    <path class="line" d="M540,184 H590" marker-end="url(#f8a)"/>
+    <text class="lbl" x="565" y="177" text-anchor="middle">아니오</text>
+    <rect class="alt" x="590" y="152" width="210" height="64"/>
+    <text class="t" x="695" y="178" text-anchor="middle">먼저 검증 스킬</text>
+    <text class="ts" x="695" y="196" text-anchor="middle">/create-verification-skill</text>
+
+    <path class="line" d="M410,216 V242" marker-end="url(#f8a)"/>
+    <text class="lbl" x="418" y="233">예</text>
+
+    <rect class="box" x="280" y="242" width="260" height="64"/>
+    <text class="tb" x="410" y="266" text-anchor="middle">설계 결정이 비싼가?</text>
+    <text class="ts" x="410" y="284" text-anchor="middle">경계 · 타입 · 데이터 모양</text>
+    <path class="line" d="M540,274 H590" marker-end="url(#f8a)"/>
+    <text class="lbl" x="565" y="267" text-anchor="middle">예</text>
+    <rect class="alt" x="590" y="242" width="210" height="64"/>
+    <text class="t" x="695" y="268" text-anchor="middle">architect</text>
+    <text class="ts" x="695" y="286" text-anchor="middle">필요하면 arena</text>
+
+    <path class="line" d="M410,306 V332" marker-end="url(#f8a)"/>
+    <text class="lbl" x="418" y="323">아니오</text>
+    <path class="line" d="M695,306 V358 H540" stroke-dasharray="4 4" marker-end="url(#f8a)"/>
+
+    <rect class="dark" x="280" y="332" width="260" height="52"/>
+    <text x="410" y="356" text-anchor="middle" font-size="12.5" font-weight="600" fill="#f7f4ec">poteto-mode + 해당 플레이북</text>
+    <text x="410" y="374" text-anchor="middle" font-size="10" fill="#c9c4b8">bug fix · feature · refactoring …</text>
+
+    <path class="line" d="M410,384 V408" marker-end="url(#f8a)"/>
+
+    <rect class="box" x="280" y="408" width="260" height="64"/>
+    <text class="tb" x="410" y="432" text-anchor="middle">밤새 자율 실행인가?</text>
+    <text class="ts" x="410" y="450" text-anchor="middle">완료 조건을 실행으로 확인할 수 있는가</text>
+    <path class="line" d="M540,440 H590" marker-end="url(#f8a)"/>
+    <text class="lbl" x="565" y="433" text-anchor="middle">아니오</text>
+    <rect class="alt" x="590" y="408" width="210" height="64"/>
+    <text class="t" x="695" y="434" text-anchor="middle">대화형 세션</text>
+    <text class="ts" x="695" y="452" text-anchor="middle">ketchup으로 상태 확인</text>
+
+    <path class="line" d="M410,472 V498" marker-end="url(#f8a)"/>
+    <text class="lbl" x="418" y="489">예</text>
+
+    <rect class="box" x="280" y="498" width="260" height="44"/>
+    <text class="tb" x="410" y="520" text-anchor="middle">autopilot-stack</text>
+    <text class="ts" x="410" y="536" text-anchor="middle">머지만 제외 · 사람이 착지</text>
+
+    <path class="line" d="M410,542 V568" marker-end="url(#f8a)"/>
+
+    <rect class="box" x="280" y="568" width="260" height="44"/>
+    <text class="tb" x="410" y="590" text-anchor="middle">autopilot-full</text>
+    <text class="ts" x="410" y="606" text-anchor="middle">자동 머지</text>
+
+    <rect class="alt" x="560" y="556" width="240" height="96"/>
+    <text class="tb" x="580" y="578">autopilot-full 조건</text>
+    <text class="ts" x="580" y="600">검증 스킬이 안정적으로 통과</text>
+    <text class="ts" x="580" y="618">실패 패턴을 /correct 2~3회</text>
+    <text class="ts" x="580" y="636">그 뒤에만 자동 머지</text>
+  </g>
+</svg>
+</div>
+<figcaption><span class="fig-no">그림 8</span><strong>도입 판단 흐름</strong> — 자율 실행은 검증 스킬이 안정된 뒤에만 켠다.</figcaption>
+</figure>
+
+<p><strong>0단계 — 하루, 비용 0에 가깝게: 개념만</strong></p>
+<ul>
+<li>3.5절 표만 읽고, 지금 쓰는 도구에서 무엇이 안 되는지 먼저 인정합니다. 안 되는 걸 억지로 붙이면 유지비만 늘어납니다.</li>
+</ul>
+<p><strong>1단계 — 반나절: OpenCode에 스킬만 얹기 (B-1)</strong></p>
+<pre><code class="language-bash">npx skills add backnotprop/pstack   # poteto-mode, how, why, architect, tdd, unslop, no-comments 정도만 선택
+</code></pre>
+<ul>
+<li>목적은 프롬프트 습관을 먼저 바꾸는 것입니다. "완료 조건 + 증거 요구"를 매번 쓰는 연습을 합니다. 라우팅이 없어도 <code>poteto-mode</code>를 이름으로 부르면 플레이북은 동작합니다.</li>
+<li>판단 기준: 1주일 써 보고 ① 답변에 증거가 붙는가 ② 손으로 확인하던 일이 줄었는가. 아니면 여기서 멈춰도 손실이 없습니다.</li>
+</ul>
+<p><strong>2단계 — 핵심 투자: 검증 스킬 하나</strong></p>
+<ul>
+<li>지금 가장 자주 건드리는 리포지토리에서 <code>/create-verification-skill</code>을 실행합니다(OpenCode: <code>pstack-create-verification-skill</code>, 또는 방법 A 설치 후 <code>skill</code> 도구).</li>
+<li>산출물 <code>.opencode/skills/verify-&lt;app&gt;/</code>을 커밋합니다. pstack 도입 효과의 실질적 대부분이 이 단계에서 나옵니다.</li>
+<li>이 단계만으로도 "빌드 성공" 보고가 "실제 화면 증거" 보고로 바뀝니다.</li>
+</ul>
+<p><strong>3단계 — Copilot CLI/앱에 정식 플러그인 (방법 A)</strong></p>
+<pre><code class="language-bash">copilot plugin marketplace add michael-denyer/pstack-claude
+copilot plugin install pstack@pstack-claude
+# 새 세션 → 첫 역할 모델 요청 시 setup-pstack이 자동 실행
+</code></pre>
+<ul>
+<li><code>/setup-pstack</code>에서 reasoning budget은 <code>small</code> 또는 <code>medium</code>부터 시작합니다. 코드 역할엔 싼 모델, 판단·패널에만 강한 모델을 둡니다.</li>
+<li>패널은 처음엔 2개(다른 벤더 2곳)로 시작합니다. 4개는 비용이 2배입니다.</li>
+<li>Windows라면 3.4절 결함 3(PreToolUse)을 미리 알고 시작합니다. 경로 권한 프롬프트가 잦으면 <code>--add-dir</code>/<code>/add-dir</code>로 플러그인 경로를 추가합니다.</li>
+</ul>
+<p><strong>4단계 — 습관이 붙은 뒤에만 자율 실행</strong></p>
+<ul>
+<li><code>autopilot-stack</code>(머지 제외)부터 시작합니다. <code>show-me-your-work</code>를 켜고, 아침에 <code>decisions.tsv</code>의 Attention 섹션만 읽습니다.</li>
+<li><code>autopilot-full</code>(자동 머지)은 ① 검증 스킬이 안정적으로 통과하고 ② 그 저장소에서 실패 패턴을 2~3번 <code>/correct</code>로 구조에 박아 넣은 뒤에 씁니다.</li>
+</ul>
+<p><strong>5단계 — 자기 것으로</strong></p>
+<ul>
+<li><code>/automate-me</code>로 자기 이름의 <code>-mode</code> 스킬을 만듭니다(내 대화 기록에서 내 습관을 뽑음). 영상의 결론과 같습니다. "목표는 포테토 모드가 아니라 내 모드."</li>
+<li>반복되는 실수는 <code>/correct</code>로 가장 강한 층(아키텍처 → 타입/린트/CI → 테스트 → 문서)에서 막습니다.</li>
+</ul>
+<p><strong>하지 말 것</strong></p>
+<ul>
+<li><code>arena</code>/<code>interrogate</code>를 습관처럼 돌리기(설계가 비싸게 되돌릴 때만).</li>
+<li>1줄 수정에 <code>/poteto-mode</code>.</li>
+<li>포팅 문서를 읽지 않고 "플러그인 설치했는데 라우팅이 안 된다"고 판단하기(대개 <code>session hook</code>, <code>AGENTS.md</code> 블록, <code>--add-dir</code> 중 하나).</li>
+</ul>
+<h2 id="s3-8">3.8 트러블슈팅 체크리스트</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>증상</th>
+<th>먼저 볼 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OpenCode에서 스킬이 안 보임</td>
+<td>OpenCode 2인지 확인(1 미지원). <code>opencode api get /api/skill</code>, <code>pstack-</code> 경로 소속 확인. <code>~/.agents/skills</code>의 중복 링크 제거</td>
+</tr>
+<tr>
+<td>OpenCode에서 모델 선택이 안 먹음</td>
+<td>시트 경로 <code>${XDG_CONFIG_HOME:-~/.config}/opencode/pstack-models.md</code>. 방법 A는 <code>instructions</code> 배열, 방법 B(kyeshmz)는 전역 <code>AGENTS.md</code> 블록 — 섞지 말 것</td>
+</tr>
+<tr>
+<td>OpenCode에서 Copilot 모델이 0개</td>
+<td>공급자 모델 목록 확인(<a href="https://github.com/anomalyco/opencode/issues/42083">이슈 #42083</a>), OpenCode 2의 <code>auto</code> 모델, 재인증</td>
+</tr>
+<tr>
+<td>Copilot에서 <code>/poteto-mode</code>가 unknown command</td>
+<td>사용자는 <code>/pstack:poteto-mode</code>. 에이전트는 <code>skill</code> 도구에 bare name</td>
+</tr>
+<tr>
+<td>Copilot에서 스킬 목록에 일부가 없음</td>
+<td>정상(문자 예산). 이름으로 로드됨</td>
+</tr>
+<tr>
+<td>Copilot <code>-p</code>에서 "Skill not found"</td>
+<td>1.0.92 computer-use 캐시 이슈. 대화형으로 실행하거나 캐시 클리어</td>
+</tr>
+<tr>
+<td>Copilot Windows에서 경로 권한 프롬프트 폭주</td>
+<td>PreToolUse가 Windows에서 무결정 → <code>--add-dir</code>/<code>/add-dir</code></td>
+</tr>
+<tr>
+<td>Copilot에서 <code>task</code>가 모델을 거부</td>
+<td>시트에 없는 모델. 이유에 나열된 저장 ID로 재시도. 다른 모델로 우회 금지</td>
+</tr>
+<tr>
+<td>라우팅이 매 세션 안 붙음</td>
+<td>시트 <code>session hook: on</code>, 또는 <code>~/.copilot/copilot-instructions.md</code> 상시 지침</td>
+</tr>
+<tr>
+<td>검증 스킬이 "통과"만 하고 엉뚱한 버튼을 누름</td>
+<td>스킬을 직접 읽고 <code>features/</code> 지도가 실제 UI와 맞는지 확인. <code>/maintain-verification-skill</code></td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h1 id="part-28">4. 참고자료</h1>
+<h2 id="s4-1">4-1. 1차 출처 — 공식 리포지토리·문서</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>자료</th>
+<th>성격</th>
+<th>URL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pstack 공식 리포지토리(v0.15.51, 커밋 ecaecf2, MIT, Lauren Tan)</td>
+<td>1차, 원본</td>
+<td>https://github.com/cursor/plugins/tree/main/pstack</td>
+</tr>
+<tr>
+<td>pstack README(선언문·설치·22 플레이북·스킬 표·24 원칙)</td>
+<td>1차</td>
+<td>https://github.com/cursor/plugins/blob/main/pstack/README.md</td>
+</tr>
+<tr>
+<td>공식 가이드 10장(설치→라우팅→이해→설계→구현→검증→야간→원칙→커스터마이즈→함정)</td>
+<td>1차</td>
+<td>https://github.com/cursor/plugins/tree/main/pstack/docs/guide</td>
+</tr>
+<tr>
+<td>라우터 원문 <code>skills/poteto-mode/SKILL.md</code>(Non-negotiables, Autonomy, Subagents, 답변 규칙)</td>
+<td>1차</td>
+<td>https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-mode/SKILL.md</td>
+</tr>
+<tr>
+<td><code>bug-fix</code> 플레이북(6단계)</td>
+<td>1차</td>
+<td>https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-mode/playbooks/bug-fix.md</td>
+</tr>
+<tr>
+<td><code>setup-pstack</code> 스킬(역할 시트, effort, 검증 제안)</td>
+<td>1차</td>
+<td>https://github.com/cursor/plugins/blob/main/pstack/skills/setup-pstack/SKILL.md</td>
+</tr>
+<tr>
+<td>서브에이전트 정의 <code>poteto-agent</code>, <code>comment-sicko</code></td>
+<td>1차</td>
+<td>https://github.com/cursor/plugins/tree/main/pstack/agents</td>
+</tr>
+<tr>
+<td>Claude Code 어댑터 문서</td>
+<td>1차</td>
+<td>https://github.com/cursor/plugins/blob/main/pstack/docs/harness/claude-code.md</td>
+</tr>
+<tr>
+<td>pstack 플러그인 추가 PR #73</td>
+<td>1차</td>
+<td>https://github.com/cursor/plugins/pull/73</td>
+</tr>
+<tr>
+<td>Lauren Tan, pstack 공개 글(2026-05-27, "1만 번 사용")</td>
+<td>1차, 원저자</td>
+<td>https://www.linkedin.com/posts/laurenelizabethtan_cursor-pstack-the-skills-behind-10000-activity-7465439429042737152-ADbv</td>
+</tr>
+<tr>
+<td>Cursor 공식 블로그 — SpaceX 인수 완료(2026-08-14)</td>
+<td>1차</td>
+<td>https://cursor.com/blog/joining-spacex</td>
+</tr>
+<tr>
+<td>SpaceX 8-K(합병 완료, 2026-08-14)</td>
+<td>1차(SEC 공시)</td>
+<td>https://www.sec.gov/Archives/edgar/data/1181412/000162828026056945/spcx-20260814.htm</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="s4-2">4-2. 1차 출처 — 포팅 프로젝트 공식 문서</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>자료</th>
+<th>성격</th>
+<th>URL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>michael-denyer/pstack-claude</code> README(20여 런타임 설치, Copilot/OpenCode 절)</td>
+<td>1차(포팅 공식)</td>
+<td>https://github.com/michael-denyer/pstack-claude</td>
+</tr>
+<tr>
+<td><code>docs/reference.md</code>(런타임 지원·검증 수준·OpenCode 2.3.2 상태·Copilot 훅 상세)</td>
+<td>1차</td>
+<td>https://github.com/michael-denyer/pstack-claude/blob/main/docs/reference.md</td>
+</tr>
+<tr>
+<td><code>CHANGES.md</code>(OpenCode 플러그인 도입 경위, 2.2.5/2.0.30 테스트 기록)</td>
+<td>1차</td>
+<td>https://github.com/michael-denyer/pstack-claude/blob/main/CHANGES.md</td>
+</tr>
+<tr>
+<td>Copilot 매핑(<code>copilot-tools.md</code>: bare name, <code>ask_user</code>, 모델 enum, 벤더 다양성, 앱 vs CLI)</td>
+<td>1차</td>
+<td>https://github.com/michael-denyer/pstack-claude/blob/main/plugins/pstack/skills/poteto-mode/references/copilot-tools.md</td>
+</tr>
+<tr>
+<td>OpenCode 매핑(<code>opencode-tools.md</code>: <code>pstack-</code> ID, effort 없음, <code>automation_create</code>)</td>
+<td>1차</td>
+<td>https://github.com/michael-denyer/pstack-claude/blob/main/plugins/pstack/skills/poteto-mode/references/opencode-tools.md</td>
+</tr>
+<tr>
+<td>런타임별 모델 시트 경로(<code>setup-pstack/references/runtimes.md</code>)</td>
+<td>1차</td>
+<td>https://github.com/michael-denyer/pstack-claude/blob/main/plugins/pstack/skills/setup-pstack/references/runtimes.md</td>
+</tr>
+<tr>
+<td><code>kyeshmz/opencode-pstack</code> INSTALL.md(설치 경로, instructions 미로드 전제, 한계)</td>
+<td>1차(포팅)</td>
+<td>https://github.com/kyeshmz/opencode-pstack/blob/main/INSTALL.md</td>
+</tr>
+<tr>
+<td><code>backnotprop/pstack</code> README·MIRROR.md(미러 정책, 스킬 의존 관계)</td>
+<td>1차(미러)</td>
+<td>https://github.com/backnotprop/pstack</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="s4-3">4-3. 필수 영상 (해설)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>자료</th>
+<th>성격</th>
+<th>URL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>김플립 - LLM 코딩, 「요즘 자꾸 뜨는 pstack 어설프게 말고 제대로 파헤쳐 보기」, 2026-10-22, 조회수 212,113, 구독자 2.23만</td>
+<td>해설 영상(본문 전체 확인)</td>
+<td>https://www.youtube.com/watch?v=u2oDdU6z4Bw</td>
+</tr>
+</tbody>
+</table></div>
+<p>영상에서 인용한 주장 중 1차 출처로 교차 확인한 것: gstack 대비 구조, 0→1 도구가 아님, prototype 단계의 원칙 역전, create-verification-skill의 중요성, 야간 실행+show-me-your-work+ketchup, <code>disable-model-invocation</code>, 단계 누락 방지 장치, 모델이 좋아질수록 덜어낸다는 점, 커서→스페이스X 인수. 수치(플레이북 23, 스킬 32, 단어 수)는 원문과 달라 본문에서 실측치를 사용했습니다.</p>
+<h2 id="s4-4">4-4. 2차 자료 (맥락 보강용, 사실 근거로는 사용하지 않음)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>자료</th>
+<th>성격</th>
+<th>URL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Matt Pocock × poteto 인터뷰(2026-09-30, 31.4만 회) — 신뢰 사다리, 검증 우선, 2,500 PR 자기 보고</td>
+<td>1차 인터뷰(영상)</td>
+<td>https://developerstv.com/video/oaby01jrh3n7s7p</td>
+</tr>
+<tr>
+<td>같은 인터뷰 전문(타임스탬프 포함)</td>
+<td>전사</td>
+<td>https://youtube2text.diguardia.org/v/live-poteto-creator-of-pstack-on-shipping-1-000-s-of-pr-s-a-month-at-spacex-MN9dGgmLyso</td>
+</tr>
+<tr>
+<td>modernEngineer, "Inside pstack"(커밋 9580c23, v0.15.32 기준 해설)</td>
+<td>2차 해설</td>
+<td>https://modernengineer.dev/en/library/pstack-teardown</td>
+</tr>
+<tr>
+<td>The Neuron, "pstack explained"(2026-09-10)</td>
+<td>2차 해설</td>
+<td>https://www.theneuron.ai/explainer-articles/pstack-explained-lauren-tans-system-for-trustworthy-ai-agents/</td>
+</tr>
+<tr>
+<td>Flavio Copes, "A deep dive into pstack"(2026-08-21)</td>
+<td>2차 해설</td>
+<td>https://flaviocopes.com/pstack/</td>
+</tr>
+<tr>
+<td>bsbarkur, "Lauren Tan's agent kitchen"(2,500 PR 수치의 한계 지적)</td>
+<td>2차 해설</td>
+<td>https://bsbarkur.github.io/explainers/poteto-pstack/</td>
+</tr>
+<tr>
+<td>Barnaby Robson, "On pstack"(2026-10-05)</td>
+<td>2차 해설</td>
+<td>https://barnabyrobson.org/on-pstack/</td>
+</tr>
+<tr>
+<td>GitHub Changelog — Copilot이 OpenCode 인증 공식 지원(2026-01-16)</td>
+<td>1차(공식 공지)</td>
+<td>https://github.blog/changelog/2026-01-16-github-copilot-now-supports-opencode/</td>
+</tr>
+<tr>
+<td>GitHub Docs — Copilot 모델·가격(토큰 단가, AI 크레딧)</td>
+<td>1차(공식 문서)</td>
+<td>https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing</td>
+</tr>
+<tr>
+<td>GitHub Copilot 플랜(플랜별 포함 크레딧, 3.6절 참조)</td>
+<td>1차(공식)</td>
+<td>https://github.com/features/copilot/plans</td>
+</tr>
+<tr>
+<td>OpenCode × Copilot 마켓플레이스 안내(모델 가용성은 플랜·지역에 따름)</td>
+<td>1차(공식)</td>
+<td>https://github.com/marketplace/opencode-copilot</td>
+</tr>
+<tr>
+<td>opencode issue #42083 — Copilot 공급자 모델 0개 이슈</td>
+<td>이슈 트래커(2차)</td>
+<td>https://github.com/anomalyco/opencode/issues/42083</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="s4-5">4-5. 확인하지 못한 것</h2>
+<ol>
+<li>정량 효과: pstack 도입으로 결함률·리뷰 시간·slop 비율이 얼마나 개선됐다는 독립 측정치는 없습니다. "월 2,000~2,500 PR", "주 1만 회 사용"은 자기 보고입니다.</li>
+<li>영상 단어 수(3만/1.7만)의 산정 방식. 버전 차이로 보이나 확정 불가.</li>
+<li>클로드 코드 설치 경로가 2026-10-16 추가됐다는 날짜. 리포지토리 문서에는 절차만 있고 날짜 근거가 없습니다.</li>
+<li>Copilot 플랜별 실제 노출 모델 목록. 공식 문서는 "플랜·정책에 따름"만 명시합니다. <code>/setup-pstack</code>이 세션에서 열거하는 것이 유일하게 정확한 방법입니다.</li>
+<li>OpenCode 2.3.2 이상에서의 실제 모델 준수 여부. 포팅 문서: "명시 호출·라우팅은 2.2.5 합성 프로바이더로 테스트, 실모델 동작은 미검증, 2.3.2에서 에이전트 4개 등록만 확인."</li>
+<li>pstack-claude의 OpenCode 설치 후 라우팅 실사용 후기. 이슈/PR #397로 OpenCode 2 지원이 추가된 것까지만 확인했습니다.</li>
+</ol>
+</main>
+</div>
+<footer class="colophon">
+  <p>pstack 매뉴얼 · 2026-12-09 · pstack v0.15.51 (ecaecf2)</p>
+  <p>cursor/plugins와 포팅 리포지토리의 공개 문서를 직접 확인해 정리했습니다.</p>
+</footer>
+<script>
+(function () {
+  document.querySelectorAll('pre').forEach(function (pre) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'copy'; b.textContent = '복사';
+    b.addEventListener('click', function () {
+      var code = pre.querySelector('code');
+      var text = code ? code.innerText : pre.innerText;
+      var done = function () { b.textContent = '복사됨'; setTimeout(function () { b.textContent = '복사'; }, 1500); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, done);
+      } else {
+        var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta);
+        ta.select(); try { document.execCommand('copy'); } catch (e) {} document.body.removeChild(ta); done();
+      }
+    });
+    pre.appendChild(b);
+  });
+
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  var byId = {};
+  links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+  if (!('IntersectionObserver' in window)) return;
+  var current = null;
+  var obs = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      var a = byId[e.target.id];
+      if (!a || a === current) return;
+      if (current) current.classList.remove('active');
+      a.classList.add('active'); current = a;
+    });
+  }, { rootMargin: '0px 0px -75% 0px', threshold: 0 });
+  document.querySelectorAll('main h1[id], main h2[id]').forEach(function (h) { obs.observe(h); });
+})();
+</script>
+</body>
+</html>
