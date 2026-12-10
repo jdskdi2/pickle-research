@@ -8,7 +8,7 @@ AI 및 개발 도구 리서치·매뉴얼 아카이브입니다.
 
 | 주제 | 문서 | 다루는 것 |
 |---|---|---|
-| pstack | [매뉴얼](pstack/pstack-manual-opencode-copilot.md) · [HTML 판](pstack/pstack-manual-opencode-copilot.html) | pstack v0.15.51 실측 매뉴얼 + OpenCode / GitHub Copilot CLI 적용법, 비용·효과 분석. HTML 판에는 인라인 SVG 다이어그램 8개 |
+| pstack | [매뉴얼](pstack/pstack-manual-opencode-copilot.md) · [HTML 판](pstack/pstack-manual-opencode-copilot.html) | pstack v0.15.51 실측 매뉴얼 + OpenCode / GitHub Copilot CLI 적용법, 비용·효과 분석, 실제 사용을 보여주는 검증 영상 8편 정리. HTML 판에는 인라인 SVG 다이어그램 8개 |
 
 ## 폴더 구조
 

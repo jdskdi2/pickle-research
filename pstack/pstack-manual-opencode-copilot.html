@@ -130,7 +130,7 @@ figcaption{margin-top:12px;font-size:12px;line-height:1.65;color:var(--muted);ma
     <h1 class="title">pstack 매뉴얼</h1>
     <p class="subtitle">Cursor의 스킬 묶음을 OpenCode 2와 GitHub Copilot에서 쓰는 방법 — 구조, 설치, 비용, 도입 전략</p>
     <dl class="doc-meta">
-      <div><dt>작성 기준일</dt><dd>2026-12-09</dd></div>
+      <div><dt>작성 기준일</dt><dd>2026-12-09 · 영상 2026-12-10</dd></div>
       <div><dt>검증 리비전</dt><dd>pstack v0.15.51 · ecaecf2</dd></div>
       <div><dt>포팅 기준</dt><dd>michael-denyer/pstack-claude</dd></div>
     </dl>
@@ -159,6 +159,7 @@ figcaption{margin-top:12px;font-size:12px;line-height:1.65;color:var(--muted);ma
 <a href="#s2-6">2.6 원칙 24개</a>
 <a href="#s2-7">2.7 자율 실행: 밤새 돌리기</a>
 <a href="#s2-8">2.8 한계와 쓰지 말아야 할 상황</a>
+<a href="#s2-9">2.9 실전 활용 사례 (영상 8편)</a>
 <p class="part">3부. 사용자 환경(OpenCode + GitHub Copilot)에 적용하기</p>
 <a href="#s3-1">3.1 전제</a>
 <a href="#s3-2">3.2 포팅 지형</a>
@@ -171,7 +172,7 @@ figcaption{margin-top:12px;font-size:12px;line-height:1.65;color:var(--muted);ma
 <p class="part">4. 참고자료</p>
 <a href="#s4-1">4-1. 1차 출처 — 공식 문서</a>
 <a href="#s4-2">4-2. 1차 출처 — 포팅 문서</a>
-<a href="#s4-3">4-3. 필수 영상</a>
+<a href="#s4-3">4-3. 영상 출처</a>
 <a href="#s4-4">4-4. 2차 자료</a>
 <a href="#s4-5">4-5. 확인하지 못한 것</a>
 </nav>
@@ -211,7 +212,7 @@ figcaption{margin-top:12px;font-size:12px;line-height:1.65;color:var(--muted);ma
 </tr>
 <tr>
 <td>조회수</td>
-<td>212,113회 (2026-12-09 조회, 페이지 메타데이터 <code>videoViewCountRenderer</code>에서 직접 확인)</td>
+<td>216,828회 (2026-12-10 확인, 21.7만 표시) — 2026-12-09 조회 때는 212,113회</td>
 </tr>
 <tr>
 <td>본문</td>
@@ -1330,11 +1331,245 @@ keep a decision log. don't ask me before committing.
 <li>단순한 1줄 수정. "완료 버튼 색을 파란색으로"를 <code>/poteto-mode</code>로 돌리면 재현·검증·PR까지 하느라 시간과 토큰이 몇 배 듭니다. 원저자도 "엄격함이 필요할 때 쓰라"고 합니다.</li>
 <li>소규모 단독 프로젝트. pstack은 항상 PR을 여는 흐름이고, 혼자 main에 바로 푸시하는 습관과 충돌합니다. "개인 작업에서는 오히려 방해가 될 수 있다."</li>
 <li>모델이 좋아질수록 효과 감소. 2026-09-23 커밋 제목이 "오퍼스 5.5에 필요 없는 지식 19개 삭제"입니다. 만든 사람이 직접 덜어내고 있고, 가치 중심이 "일하는 법 가르치기"에서 "순서를 강제하고 증거를 요구하기"로 이동 중입니다. <code>[영상]</code></li>
-<li>비용. "한 사례에서 30분 걸린 작업이 pstack으로 1시간 걸렸다. 대신 AI의 거짓말을 잡아냈다." <code>[영상, 개별 사례 — 독립 검증 없음]</code></li>
+<li>비용. 두 영상이 서로 다른 사례로 같은 배수를 보여줍니다 — "30분 걸릴 작업이 pstack으로 1시간"(김플립 영상이 인용한 사례), "Fable 5.1 무스킬 30분 → pstack 1시간, 토큰은 훨씬 많이"(Rob Shocks 자기 측정). 대신 전자는 AI의 거짓말을, 후자는 에이전트가 지어낸 세부 3건을 잡아냈다고 각각 보고합니다. <code>[영상, 개별 사례 — 독립 검증 없음]</code></li>
 <li>강제가 아니라 선언. "검증 없이는 머지 금지" 같은 규칙도 코드로 막힌 게 아니라 문장입니다. 팀에 이미 정해진 방식이 있다면 <code>how</code>, <code>blast-radius</code> 같은 것만 골라 쓰는 편이 낫습니다.</li>
 <li>Cursor 전용 기능 의존. <code>/loop</code>, Custom Mode, Cloud subagent, <code>cursor-team-kit</code>의 <code>/deslop</code>·<code>control-ui</code>·<code>control-cli</code>, Cursor Projects, Automations. 다른 런타임에서는 대체 수단이 필요하거나 없습니다(3.5절).</li>
 <li>계획 스킬 없음. 설계 전 기획 문서를 원하면 다른 도구를 써야 합니다(의도된 설계).</li>
 </ol>
+<h2 id="s2-9">2.9 실전 활용 사례 — 검증한 영상 8편에서 확인한 실제 사용</h2>
+<p>2026-12-10에 유튜브 검색 결과와 영상 페이지에서 조회수를 직접 확인하고, 설명란·챕터·자막으로 실제 다룬 예시를 확인한 영상만 적었습니다. 기준은 요청대로 <strong>한국 영상 5만 회 이상, 해외 영상 20만 회 이상</strong>입니다.</p>
+<p>조회수는 확인 시점의 유튜브 표시값(반올림)이고, 정확한 값이 확인된 곳은 병기했습니다. 채택 영상은 모두 Cursor 또는 Claude Code에서 찍혔으므로 OpenCode·Copilot에서는 그대로 재생되지 않습니다(3.5절).</p>
+<h3>2.9.1 채택 영상 (조회수 확인 2026-12-10)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>제목</th>
+<th>채널 (언어)</th>
+<th>게시일</th>
+<th>길이</th>
+<th>조회수</th>
+<th>유형</th>
+<th>URL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>요즘 자꾸 뜨는 pstack 어설프게 말고 제대로 파헤쳐 보기</td>
+<td>김플립 - LLM 코딩 (한국어)</td>
+<td>2026-10-23</td>
+<td>24:22</td>
+<td>216,828회 (21.7만)</td>
+<td>실습 해설(투두앱 0~7단계)</td>
+<td><a href="https://www.youtube.com/watch?v=u2oDdU6z4Bw">youtube.com/watch?v=u2oDdU6z4Bw</a></td>
+</tr>
+<tr>
+<td>2</td>
+<td>AI 코드 슬롭 안 만드는 법 — SpaceX Grok Bot 팀이 PR 1만 개를 내보내고 0.5%만 되돌린 장치들</td>
+<td>AgentOS (한국어)</td>
+<td>2026-11-15</td>
+<td>22:53</td>
+<td>303,534회 (30.4만)</td>
+<td>원저자 발표 해설</td>
+<td><a href="https://www.youtube.com/watch?v=ueA116hO_ho">youtube.com/watch?v=ueA116hO_ho</a></td>
+</tr>
+<tr>
+<td>3</td>
+<td>실제 Cursor 개발에 쓰이는 고품질 코딩 스킬, /Pstack 사용법</td>
+<td>AI학과 민둥이 · 요즘 AI 사용법 (한국어)</td>
+<td>2026-10-16</td>
+<td>5:08</td>
+<td>6.5만회 (64,996회, 12-07 확인)</td>
+<td>사용법 요약</td>
+<td><a href="https://www.youtube.com/watch?v=gAt_rRweR7Q">youtube.com/watch?v=gAt_rRweR7Q</a></td>
+</tr>
+<tr>
+<td>4</td>
+<td>[한영자막] Cursor 핵심 개발자 Lauren Tan: AI 에이전트를 실전에서 제대로 신뢰하는 법 (xAI GrokBot 워크숍)</td>
+<td>Tech Bridge (한국어 자막)</td>
+<td>2026-09-12</td>
+<td>59:41</td>
+<td>168,003회 (16.8만)</td>
+<td>워크숍 번역</td>
+<td><a href="https://www.youtube.com/watch?v=jLKQp4SgGr0">youtube.com/watch?v=jLKQp4SgGr0</a></td>
+</tr>
+<tr>
+<td>5</td>
+<td>All Code Is Slop (Except Mine) — Lauren Tan, SpaceXSI</td>
+<td>AI Engineer (영어)</td>
+<td>2026-11-14</td>
+<td>17:32</td>
+<td>254만회</td>
+<td>원저자 발표(1차)</td>
+<td><a href="https://www.youtube.com/watch?v=O_zcc6Xl12g">youtube.com/watch?v=O_zcc6Xl12g</a></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Pstack: How a Cursor Engineer Ships Code With AI</td>
+<td>Eric Tech (영어)</td>
+<td>2026-10-15</td>
+<td>14:56</td>
+<td>50만회 (API 집계 447.8K~452.8K)</td>
+<td>6단계별 스킬 설명</td>
+<td><a href="https://www.youtube.com/watch?v=4wBVuj2an8E">youtube.com/watch?v=4wBVuj2an8E</a></td>
+</tr>
+<tr>
+<td>7</td>
+<td>Pocock vs Pstack vs Osmani: Which Skill Pack Wins?</td>
+<td>Rob Shocks - Switch Dimension (영어)</td>
+<td>2026-10-07</td>
+<td>12:54</td>
+<td>29만회</td>
+<td>스킬 팩 비교 실측</td>
+<td><a href="https://www.youtube.com/watch?v=sU9MW8Ycq2M">youtube.com/watch?v=sU9MW8Ycq2M</a></td>
+</tr>
+<tr>
+<td>8</td>
+<td>Pstack Is Agent Overkill. Use It Anyway!</td>
+<td>Rob Shocks - Switch Dimension (영어)</td>
+<td>2026-09-08</td>
+<td>12:56</td>
+<td>21만회</td>
+<td>실사용 후기(자기 앱 적용)</td>
+<td><a href="https://www.youtube.com/watch?v=lUhXa8GiXns">youtube.com/watch?v=lUhXa8GiXns</a></td>
+</tr>
+</tbody>
+</table></div>
+<h3>2.9.2 한국 영상에서 확인한 실제 사용</h3>
+<p><strong>(1) 김플립 — 투두앱으로 0~7단계 (216,828회, 24:22)</strong></p>
+<p>영상은 기준 버전 pstack 0.15.28(2026-10-18)로, 이미 돌아가는 투두앱에 pstack을 붙이는 장면을 단계별로 보여줍니다. 챕터는 ① 디자인 정하기(Prototype) ② 검증 스킬부터 만들기 ③ 기능 추가(Feature) ④ 버그 수정(Bug fix) ⑤ 구조 정리(Refactoring) ⑥ 스킬 하나만 꺼내 쓰기 ⑦ 자는 동안 맡기기 순입니다.</p>
+<ul>
+<li>⑥이 실무에서 가장 자주 쓰이는 형태입니다. <code>/poteto-mode</code>를 거치지 않고 <code>create-verification-skill</code>, <code>how</code>, <code>blast-radius</code> 같은 스킬 하나만 직접 불러도 동작한다는 것을 화면으로 보여줍니다. 라우터는 진입점이지 유일한 입구가 아닙니다.</li>
+<li>⑦은 "자고 올게"와 완료 조건을 함께 주는 야간 실행입니다(2.7절의 계약과 같은 형태).</li>
+<li>영상이 직접 붙인 단서: "pstack을 쓰지 말아야 할 때"와 "자동화는 맨 마지막에" 챕터를 따로 두고, 18:41 부근에서 "한 사례에서는 30분 걸린 작업이 피스택으로 한 시간 걸렸는데 대신 AI의 거짓말을 잡아냈다"는 비용 얘기를 꺼냅니다. 이 영상의 수치(플레이북 23, 스킬 32)는 리포지토리 실측(22·36)과 다릅니다(0-1절).</li>
+</ul>
+<p><strong>(2) AgentOS — 원저자 발표의 한국어 해설 (303,534회, 22:53)</strong></p>
+<p>AI Engineer 채널의 원저자 발표(아래 (5))를 한국어로 풀어 주는 영상입니다. 자체 실습은 없고, 발표에 나온 장치를 챕터로 정리합니다: 포테이토 피라미드 다섯 칸, Dune의 제약 두 가지, 주석 99% 금지, 런타임 검증과 기능 지도, 형식 검증과 속성 기반 테스트, "토큰 70%가 검증으로", 릴리스마다 도는 퍼징, "내 코드베이스에 넣을 것".</p>
+<ul>
+<li>실무에 옮길 때 참고할 부분은 <strong><code>/correct</code>로 반복 실수를 린트·타입·아키텍처 층에서 막고, <code>/no-comments</code>로 주석을 걷어낸 뒤, <code>/create-verification-skill</code>로 기능 지도를 만든다</strong>는 순서입니다.</li>
+<li>주의: 발표 숫자는 모두 발표자 팀의 자기 집계입니다. 같은 발표를 다룬 영상끼리도 팀 PR 수가 1만/1.1만/약 2만으로 갈립니다. 숫자보다 장치의 구조를 가져오는 편이 안전합니다. <code>[영상, 2차 해설]</code></li>
+</ul>
+<p><strong>(3) AI학과 민둥이 — 5분 사용법 요약 (64,996회, 5:08)</strong></p>
+<p>짧은 요약이지만 <strong>런타임별 설치 명령을 화면으로 보여주는 몇 안 되는 한국 영상</strong>입니다. Cursor는 <code>/add-plugin pstack</code> → <code>/setup-pstack</code> → 작업 앞에 <code>/poteto-mode</code>, Claude Code·Codex는 <code>michael-denyer/pstack-claude</code> 포팅을 마켓플레이스로 설치합니다(3.3·3.4절과 같은 경로).</p>
+<ul>
+<li>영상 속 프롬프트 원문 두 개도 그대로 인용합니다. <code>repro first, then fix and verify</code>가 붙은 스크롤 드리프트 버그 요청과, "자는 동안 CI가 흔들려도 머지해 달라"는 야간 요청입니다. 완료 조건을 한 문장으로 붙이는 형태가 핵심입니다.</li>
+<li>이 영상은 실습이 아니라 요약입니다. 스킬 목록(<code>how</code>·<code>why</code>, <code>architect</code>·<code>arena</code>, <code>no-comments</code>, 검증, <code>interrogate</code>, 스웜, 밤샘)을 훑는 용도로 쓰고, 실제 조작은 (1)·(8)을 보는 편이 낫습니다.</li>
+</ul>
+<p><strong>(4) Tech Bridge — 원저자 워크숍 한영자막 (168,003회, 59:41)</strong></p>
+<p>Lauren Tan이 xAI GrokBot 팀과 진행한 워크숍을 한국어·영어 자막으로 옮긴 영상입니다. 발표가 아니라 대화형 워크숍이라, 스킬을 <strong>어떻게 유지하는지</strong>가 구체적으로 나옵니다.</p>
+<ul>
+<li>검증 정의: "에이전트가 코드를 실제로 돌리고, CPU 트레이스나 힙 스냅샷을 뜨고, iOS 시뮬레이터를 여는 등 사용자에게 노출되는 방식 그대로 실행해 확인하는 능력." pstack에는 <code>create-verification-skill</code>과 <code>maintain-verification-skill</code>이 함께 온다는 설명.</li>
+<li><strong>eval을 "에이전트용 유닛 테스트"로 쓰는 방법</strong>: eval 플레이북이 루브릭을 만들고 서브에이전트를 여러 개 띄우는데, 서브에이전트가 평가받는 중인지 눈치채면 행동을 바꾸므로 디렉터리 이름을 일부러 무해하게 짓는다고 말합니다. 스킬을 수정할 때마다 이 eval을 돌린다는 것이 이 영상에서 가장 실무적인 부분입니다.</li>
+<li>스킬 유지에는 "취향과 관찰"이 필요하고, 남이 만든 스킬을 그대로 믿지 말라는 경고도 합니다.</li>
+<li>주의: 번역 영상이라 원저자 육성과 자막이 어긋나는 구간이 있을 수 있습니다. 수치는 원 발표·리포지토리를 우선하십시오.</li>
+</ul>
+<h3>2.9.3 해외 영상에서 확인한 실제 사용</h3>
+<p><strong>(5) AI Engineer — 원저자 발표 (254만회, 17:32)</strong></p>
+<p>pstack을 만든 사람이 자기 팀 운영을 직접 설명하는 1차 자료입니다. pstack 사용법 영상이라기보다 <strong>pstack이 왜 그렇게 생겼는지</strong>를 보여주는 발표이고, 다른 해설 영상들이 모두 이 발표를 재료로 씁니다.</p>
+<ul>
+<li>팀 규모: 한 달 11,000건 PR, 되돌림률 약 0.5%.</li>
+<li>구조로 막은 예: Electron 앱용 자체 프레임워크 Dune에서 <code>useEffect</code>를 제품 코드에서 금지(프레임워크 API 일부만 허용), <code>electron-renderer</code>/<code>electron-main</code> 최상위 디렉터리 분리 + 의존성 분석기·린트로 상호 import 차단, 오류 메시지에 "덮지 말고 근본 원인을 고치라"는 지시 삽입. 주석은 65,824개 → 1,227개.</li>
+<li>검증 예: 런타임 검증 + 기능 지도 + 재사용 가능한 전용 CLI(Chrome DevTools Protocol), 여러 기기에 걸친 알림 흐름은 TLA+, 자체 가상화 라이브러리는 Lean, UI는 속성 기반 테스트. 형식 검증은 "만능이 아니라 또 하나의 층"이라고 선을 긋습니다.</li>
+</ul>
+<p><strong>(6) Eric Tech — 6단계로 본 스킬 조합 (50만회, 14:56)</strong></p>
+<p>AI 소프트웨어 개발 생애주기 여섯 단계(기획·설계·구현·테스트·배포·유지)에 pstack 스킬을 대응시켜 설명합니다. "어떤 상황에 어떤 스킬을 묶는가"를 가장 체계적으로 보여주는 영상입니다.</p>
+<ul>
+<li>기획: 기존 코드가 있는 브라운필드 전제라 계획 스킬이 없다는 점을 명시.</li>
+<li>설계: <code>architect</code> → <code>arena</code>(여러 모델 병렬) → <code>interrogate</code>(심판이 결과 취합) 순으로 이어 붙입니다.</li>
+<li>구현: <code>tdd</code> + <code>typescript-best-practices</code> + diff 청소(불필요한 주석, 무의미한 try-catch, 타입 없는 변수, 깊은 중첩 제거). 동작이 같다는 것은 테스트를 돌려 확인.</li>
+<li>테스트: <code>create-verification-skill</code>(launch·diagnose·drive·evidence·cleanup), 기능별 폴더 하나, <code>swarm</code>으로 페이지별 병렬 검증, <code>interrogate</code>로 변경을 깨보기, 별도의 가혹한 품질 리뷰 레이어.</li>
+<li>배포: PR 감시(babysit), 머지 충돌 해결, 리뷰 코멘트 수집, CI 수정까지 스킬이 나뉘어 있습니다.</li>
+<li>유지: 대응 스킬이 없다고 명시합니다(기획으로 되돌리는 단계는 비어 있음).</li>
+</ul>
+<p><strong>(7) Rob Shocks — 스킬 팩 비교 실측 (29만회, 12:54)</strong></p>
+<p>Matt Pocock·Addy Osmani·pstack 세 팩을 같은 축에서 비교하고, "$87짜리 head-to-head" 구간에서 실제 비용·결과를 재 봅니다.</p>
+<ul>
+<li>pstack의 성격을 한 문장으로: "증명할 수 있는가(can you prove it works)". 그래서 기획 스킬이 없고 무게가 조사·검증·사후 다중 모델 리뷰에 실려 있습니다.</li>
+<li>pstack을 꺼내는 조건: 재현이 안 되는 까다로운 버그, 마이그레이션, 야간 장기 실행, Cursor에서 여러 모델을 쓰는 경우.</li>
+<li>반대편 결론도 분명합니다. <strong>의례(ceremony)는 걸린 판돈에 맞춰야 한다</strong> — 버튼 색 바꾸는 일에 PRD·태스크 분해·5축 arena 리뷰는 과합니다. 스킬을 많이 깔수록 컨텍스트만 비대해진다는 지적은 2.8절과 같은 방향입니다.</li>
+</ul>
+<p><strong>(8) Rob Shocks — 자기 앱에 실제 적용 (21만회, 12:56)</strong></p>
+<p>설치부터 실제 앱 빌드까지 화면으로 보여주는 실사용 영상입니다. 진행 순서가 그대로 재현 가능한 예시가 됩니다.</p>
+<ul>
+<li>probe(작은 스크립트로 가능성만 확인) → 기본 스캐폴딩 → <code>arena</code>로 4개 에이전트 병렬 설계 → <code>tdd</code> → 검증 → 감사(audit).</li>
+<li>실무 팁: <code>why</code>는 대화 기록만 보는 게 아니라 연결된 MCP·CLI(Notion, Linear, Slack, Sentry 등)를 뒤져 결정 근거를 찾고, <code>recall</code>은 <code>why</code>를 이용해 "어디까지 했는지"를 복원합니다. <code>interrogate</code>는 여러 모델의 의견을 모으되 자동 적용하지 않습니다.</li>
+<li><strong>검증의 실익이 숫자로 나옵니다</strong>: 감사 단계에서 에이전트가 지어낸 세부 내용 3건을 스스로 잡아냈습니다. 반면 비용은 Fable 5.1 무스킬 30분 → pstack 1시간, 토큰은 훨씬 많이 듭니다.</li>
+<li>솔직한 유보: arena의 "겹치지 않는 병합" 주장은 "그렇게 설계돼 있다는 것은 보이지만, 내가 충분히 써서 확인하진 못했다"고 말합니다.</li>
+</ul>
+<h3>2.9.4 여덟 편이 공통으로 말하는 것</h3>
+<ol>
+<li><strong>검증 스킬을 먼저 만든다.</strong> (1)(4)(6)(8)이 같은 순서를 말합니다. 기능 추가 전에 <code>create-verification-skill</code>로 앱을 띄우고 누르는 절차를 문서화해 두면, 이후 모든 작업이 "증거가 있는 완료"로 바뀝니다.</li>
+<li><strong>요청은 한 줄 + 완료 조건.</strong> (3)의 <code>repro first, then fix and verify</code>, (7)의 "done means…" 형태가 표준입니다. 단계를 길게 나열하는 것보다 완료 조건 한 문장이 라우터를 정확히 움직입니다.</li>
+<li><strong>스킬은 골라 쓴다.</strong> (1) ⑥, (6) 단계별 조합, (7)의 "의례는 판돈에 맞춰"가 같은 결론입니다. 라우터를 매번 거칠 필요는 없습니다.</li>
+<li><strong>비용은 대략 2배, 토큰은 그 이상.</strong> (1) 30분→1시간, (8) 30분→1시간이 서로 다른 사례로 같은 배수를 보여줍니다. 대신 (8)은 환각 3건 적발을 근거로 들고, (1)은 "AI의 거짓말을 잡아냈다"고 표현합니다.</li>
+<li><strong>검증 도구 자체를 의심한다.</strong> (4)의 eval 플레이북, (8)의 감사가 같은 취지입니다. 스킬 파일이 생겼다고 믿지 말고, 정답을 아는 간단한 동작으로 도구부터 확인해야 합니다.</li>
+<li><strong>구조로 막고, 글로는 마지막에 쓴다.</strong> (2)(5)의 <code>/correct</code>·<code>/no-comments</code>·린트·디렉터리 경계는 "같은 지시를 두 번 쓰지 말라"는 1.2절 원칙 5의 실물입니다.</li>
+<li><strong>강제는 코드에, 판단은 사람에게.</strong> (5)는 "어두운 공장이 아니다"라고 못 박고, (8)은 리뷰를 사람이 다시 한다고 말합니다. 검증은 리뷰를 없애는 게 아니라 리뷰의 대상(코드→증거)을 바꾸는 것입니다.</li>
+<li><strong>런타임 차이를 감안한다.</strong> 여덟 편 모두 Cursor/Claude Code 기준입니다. OpenCode·Copilot에서는 <code>/loop</code>, Custom Mode, Cloud subagent가 없거나 대체 수단이 필요합니다(3.5절).</li>
+</ol>
+<h3>2.9.5 기준에 못 미쳐 제외한 영상</h3>
+<p>억지로 채우지 않았습니다. 아래는 내용은 맞지만 조회수 기준(한국 5만 / 해외 20만)에 미달한 영상입니다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>제목</th>
+<th>채널 (언어)</th>
+<th>조회수 (2026-12-10)</th>
+<th>제외 사유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-Stack Is Absolutely Incredible (Here's How I Use It)</td>
+<td>Jan Marshal (영어)</td>
+<td>2.5만</td>
+<td>해외 20만 미달. 실제 기능 하나를 1시간 넘게 구현하는 가장 충실한 데모라 아깝지만 기준 미달</td>
+</tr>
+<tr>
+<td>Poteto Mode + Claude Code is SOMETHING ELSE!</td>
+<td>AICodeKing (영어)</td>
+<td>1.75만 (17.5K)</td>
+<td>해외 기준 미달. 실제 검색 버그 재현→수정→재현 데모</td>
+</tr>
+<tr>
+<td>요즘 제일 잘나가는 개발자 로렌 탄이 공개한 스킬 직접 써봤습니다</td>
+<td>달비의 작업실 (한국어)</td>
+<td>1.1만</td>
+<td>한국 5만 미달. 기본 Claude Code와 같은 버그를 고쳐 시간 비교(36분)</td>
+</tr>
+<tr>
+<td>pstack:把頂尖工程師的腦袋，裝進你的AI / pstack 深度拆解！怎麼讓 AI 全自動完成你的工作？</td>
+<td>P &amp; H / Gary Chen (중문)</td>
+<td>8.1만 / 11만</td>
+<td>해외 20만 미달. 둘 다 실제 설치·실행 데모 포함</td>
+</tr>
+<tr>
+<td>EP435 — Cursor工程師一個月 2,000 個 PR</td>
+<td>AI懶人報 (중문)</td>
+<td>5.5만</td>
+<td>해외 기준 미달</td>
+</tr>
+<tr>
+<td>Cursor에서 pstack으로 버그 재현, 수정, 검증까지</td>
+<td>단테 (한국어)</td>
+<td>2.2천</td>
+<td>한국 기준 미달. 검증 도구 자체의 버그를 잡은 사례라 내용은 유용</td>
+</tr>
+<tr>
+<td>Pstack 실무 프로젝트 적용방법 (todo앱 개발)</td>
+<td>Codedeck (한국어)</td>
+<td>296</td>
+<td>기준 미달</td>
+</tr>
+<tr>
+<td>사람 검토 없이 한달 2500건 기능 배포? Pstack 알아보기</td>
+<td>(한국어)</td>
+<td>3만</td>
+<td>한국 5만 미달</td>
+</tr>
+</tbody>
+</table></div>
 <hr>
 <h1 id="part-3">3부. 사용자 환경(OpenCode + GitHub Copilot)에 적용하기</h1>
 <h2 id="s3-1">3.1 전제</h2>
@@ -2185,24 +2420,88 @@ copilot plugin install pstack@pstack-claude
 </tr>
 </tbody>
 </table></div>
-<h2 id="s4-3">4-3. 필수 영상 (해설)</h2>
+<h2 id="s4-3">4-3. 영상 출처 (제목·채널·조회수·게시일 확인: 2026-12-10)</h2>
+<p>채택 기준은 요청대로 <strong>한국 영상 5만 회 이상, 해외 영상 20만 회 이상</strong>입니다. 조회수는 유튜브 영상 페이지·검색 결과의 표시값(반올림)이며, 정확한 값이 확인된 곳은 병기했습니다. 조회수는 계속 변합니다. 영상에서 확인한 실제 사용 예시는 2.9절에 정리했습니다.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>자료</th>
-<th>성격</th>
+<th>제목</th>
+<th>채널 (언어)</th>
+<th>게시일</th>
+<th>조회수 (2026-12-10)</th>
+<th>유형</th>
 <th>URL</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>김플립 - LLM 코딩, 「요즘 자꾸 뜨는 pstack 어설프게 말고 제대로 파헤쳐 보기」, 2026-10-22, 조회수 212,113, 구독자 2.23만</td>
-<td>해설 영상(본문 전체 확인)</td>
-<td>https://www.youtube.com/watch?v=u2oDdU6z4Bw</td>
+<td>요즘 자꾸 뜨는 pstack 어설프게 말고 제대로 파헤쳐 보기</td>
+<td>김플립 - LLM 코딩 (한국어)</td>
+<td>2026-10-23</td>
+<td>216,828회 (21.7만)</td>
+<td>실습 해설</td>
+<td><a href="https://www.youtube.com/watch?v=u2oDdU6z4Bw">youtube.com/watch?v=u2oDdU6z4Bw</a></td>
+</tr>
+<tr>
+<td>AI 코드 슬롭 안 만드는 법 — SpaceX Grok Bot 팀이 PR 1만 개를 내보내고 0.5%만 되돌린 장치들</td>
+<td>AgentOS (한국어)</td>
+<td>2026-11-15</td>
+<td>303,534회 (30.4만)</td>
+<td>발표 해설</td>
+<td><a href="https://www.youtube.com/watch?v=ueA116hO_ho">youtube.com/watch?v=ueA116hO_ho</a></td>
+</tr>
+<tr>
+<td>실제 Cursor 개발에 쓰이는 고품질 코딩 스킬, /Pstack 사용법</td>
+<td>AI학과 민둥이 · 요즘 AI 사용법 (한국어)</td>
+<td>2026-10-16</td>
+<td>6.5만회 (64,996회, 12-07)</td>
+<td>사용법 요약</td>
+<td><a href="https://www.youtube.com/watch?v=gAt_rRweR7Q">youtube.com/watch?v=gAt_rRweR7Q</a></td>
+</tr>
+<tr>
+<td>[한영자막] Cursor 핵심 개발자 Lauren Tan: AI 에이전트를 실전에서 제대로 신뢰하는 법 (xAI GrokBot 워크숍)</td>
+<td>Tech Bridge (한국어 자막)</td>
+<td>2026-09-12</td>
+<td>168,003회 (16.8만)</td>
+<td>워크숍 번역</td>
+<td><a href="https://www.youtube.com/watch?v=jLKQp4SgGr0">youtube.com/watch?v=jLKQp4SgGr0</a></td>
+</tr>
+<tr>
+<td>All Code Is Slop (Except Mine) — Lauren Tan, SpaceXSI</td>
+<td>AI Engineer (영어)</td>
+<td>2026-11-14</td>
+<td>254만회</td>
+<td>원저자 발표(1차)</td>
+<td><a href="https://www.youtube.com/watch?v=O_zcc6Xl12g">youtube.com/watch?v=O_zcc6Xl12g</a></td>
+</tr>
+<tr>
+<td>Pstack: How a Cursor Engineer Ships Code With AI</td>
+<td>Eric Tech (영어)</td>
+<td>2026-10-15</td>
+<td>50만회 (API 집계 447.8K~452.8K)</td>
+<td>6단계 설명</td>
+<td><a href="https://www.youtube.com/watch?v=4wBVuj2an8E">youtube.com/watch?v=4wBVuj2an8E</a></td>
+</tr>
+<tr>
+<td>Pocock vs Pstack vs Osmani: Which Skill Pack Wins?</td>
+<td>Rob Shocks - Switch Dimension (영어)</td>
+<td>2026-10-07</td>
+<td>29만회</td>
+<td>비교 실측</td>
+<td><a href="https://www.youtube.com/watch?v=sU9MW8Ycq2M">youtube.com/watch?v=sU9MW8Ycq2M</a></td>
+</tr>
+<tr>
+<td>Pstack Is Agent Overkill. Use It Anyway!</td>
+<td>Rob Shocks - Switch Dimension (영어)</td>
+<td>2026-09-08</td>
+<td>21만회</td>
+<td>실사용 후기</td>
+<td><a href="https://www.youtube.com/watch?v=lUhXa8GiXns">youtube.com/watch?v=lUhXa8GiXns</a></td>
 </tr>
 </tbody>
 </table></div>
-<p>영상에서 인용한 주장 중 1차 출처로 교차 확인한 것: gstack 대비 구조, 0→1 도구가 아님, prototype 단계의 원칙 역전, create-verification-skill의 중요성, 야간 실행+show-me-your-work+ketchup, <code>disable-model-invocation</code>, 단계 누락 방지 장치, 모델이 좋아질수록 덜어낸다는 점, 커서→스페이스X 인수. 수치(플레이북 23, 스킬 32, 단어 수)는 원문과 달라 본문에서 실측치를 사용했습니다.</p>
+<p>김플립 영상에서 인용한 주장 중 1차 출처로 교차 확인한 것: gstack 대비 구조, 0→1 도구가 아님, prototype 단계의 원칙 역전, create-verification-skill의 중요성, 야간 실행+show-me-your-work+ketchup, <code>disable-model-invocation</code>, 단계 누락 방지 장치, 모델이 좋아질수록 덜어낸다는 점, 커서→스페이스X 인수. 수치(플레이북 23, 스킬 32, 단어 수)는 원문과 달라 본문에서 실측치를 사용했습니다.</p>
+<p>기준에 미달해 뺀 영상(Jan Marshal 2.5만, AICodeKing 1.75만, 달비의 작업실 1.1만, P &amp; H 8.1만, Gary Chen 11만, AI懶人報 5.5만 등)은 2.9.5절에 사유와 함께 따로 적었습니다.</p>
 <h2 id="s4-4">4-4. 2차 자료 (맥락 보강용, 사실 근거로는 사용하지 않음)</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -2283,6 +2582,8 @@ copilot plugin install pstack@pstack-claude
 <li>Copilot 플랜별 실제 노출 모델 목록. 공식 문서는 "플랜·정책에 따름"만 명시합니다. <code>/setup-pstack</code>이 세션에서 열거하는 것이 유일하게 정확한 방법입니다.</li>
 <li>OpenCode 2.3.2 이상에서의 실제 모델 준수 여부. 포팅 문서: "명시 호출·라우팅은 2.2.5 합성 프로바이더로 테스트, 실모델 동작은 미검증, 2.3.2에서 에이전트 4개 등록만 확인."</li>
 <li>pstack-claude의 OpenCode 설치 후 라우팅 실사용 후기. 이슈/PR #397로 OpenCode 2 지원이 추가된 것까지만 확인했습니다.</li>
+<li>영상별 정확한 조회수. 유튜브가 반올림해 표시하는 경우(예: "21만회")가 많아, 정확한 값은 3자 집계(RankTube·YouTube Data API 기반 통계 사이트)를 병기했습니다. 조회수는 계속 변합니다.</li>
+<li>같은 원저자 발표를 다룬 한국 영상끼리 팀 PR 수가 1만/1.1만/약 2만으로 갈립니다. 원 발표 슬라이드를 직접 확인하지 못해 어느 값이 정확한지 확정하지 않았습니다.</li>
 </ol>
 </main>
 </div>
