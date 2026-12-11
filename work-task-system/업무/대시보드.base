@@ -1,0 +1,60 @@
+filters:
+  and:
+    - file.inFolder("업무/태스크")
+
+properties:
+  note.type:
+    displayName: 종류
+  note.status:
+    displayName: 상태
+  note.project:
+    displayName: 프로젝트
+  note.due:
+    displayName: 마감
+  note.done:
+    displayName: 끝낸 날
+
+views:
+  - type: table
+    name: 남은 일
+    filters:
+      and:
+        - 'status != "done"'
+    groupBy:
+      property: note.project
+      direction: ASC
+    sort:
+      - property: note.due
+        direction: ASC
+    order:
+      - file.name
+      - note.type
+      - note.status
+      - note.due
+
+  - type: table
+    name: 막힌 일
+    filters:
+      and:
+        - 'status == "blocked"'
+    groupBy:
+      property: note.project
+      direction: ASC
+    order:
+      - file.name
+      - note.type
+      - note.due
+
+  - type: table
+    name: 최근 끝낸 일
+    filters:
+      and:
+        - 'status == "done"'
+    sort:
+      - property: file.mtime
+        direction: DESC
+    limit: 30
+    order:
+      - file.name
+      - note.project
+      - note.done
